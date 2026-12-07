@@ -1,5 +1,6 @@
 import numpy as np
 import fxpmath as fxp
+from fxpmath import Fxp
 
 class Fifo:
     full = 0

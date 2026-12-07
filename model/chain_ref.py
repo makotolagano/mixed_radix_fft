@@ -1,12 +1,12 @@
 """Golden-vector generator for the mr_fft_chain / mr_fft_top datapath.
 
-Chains per-stage models in the EXACT configuration proven bit-exact by the
-stage golden flow (stage_ref.py): octant-ROM twiddles, stage_index 0,
-"18 bits in memory, wide in flight" (s18/16 data, s18/16 coeff/twiddle,
-half_up, exit_round, internal_frac 22), FIXED per-radix scaling. A config's
-active stages are its ascending radix factorization [2..][3..][5..] with
-progressively divided sub-sizes -- exactly what the RTL's c_slot_cfgs places
-onto the slots; bypassed slots are value-neutral so they need no model.
+Builds the chain with model/mr_fft_ip.py (the bit-exact IP model): octant
+twiddles, stage_index 0, "18 bits in memory, wide in flight" (s18/16 data,
+s18/16 coeff/twiddle, half_up, exit_round, internal_frac 22), the scaling
+schedule (default balanced) and the radix-2^2 pairs (default on), exactly as
+f_slot_configs / f_slot_shifts / f_slot_tw_defer place them in the RTL. The
+defaults must match c_balanced_scaling and c_use_r22 in mr_fft_pkg.vhd.
+Bypassed slots are value-neutral so they need no model.
 
 Per config: 2 data frames (ramp + seeded random) + 1 zero flush frame in,
 expected = model output stream [latency : latency + 2N] as raw codes.
@@ -22,26 +22,20 @@ import argparse
 
 import numpy as np
 
-from mixed_radix_fft_fxp import (MixedRadix_FinalScaler_FXP,
-                                 MixedRadix_SDF_stage_counter_ctrl_FXP)
-
-SCALE_FRAC = 21   # c_scale_frac in mr_fft_pkg.vhd (s4.21 scaler constants)
+import mr_fft_ip as ip
 
 # small configs that still cover: multiple radix-2 slots, the radix23 region,
-# one and two radix-5 slots, and mid-pipeline bypass gaps between the regions
-DEFAULT_SIZES = [12, 24, 60, 120, 300]
+# one and two radix-5 slots, mid-pipeline bypass gaps between the regions, and
+# the two largest sizes for the full depth of the first slots (1536: radix-2 in
+# 9 slots, 3240: the deepest delay FIFOs and largest twiddle tables). For the
+# radix-2^2 placement: 48 two pairs, 96 single 2 on slot 5 (slot 4 bypassed),
+# 192 deferred twiddle in the radix23 slot 5; 2916 six 3s (balanced schedule).
+DEFAULT_SIZES = [12, 24, 48, 60, 96, 120, 192, 300, 1536, 2916, 3240]
 N_FRAMES = 2
 
 
 def factorize_ascending(n):
-    radices, rem = [], n
-    for r in (2, 3, 5):
-        while rem % r == 0:
-            radices.append(r)
-            rem //= r
-    if rem != 1:
-        raise ValueError(f'N={n} is not 2^a*3^b*5^c')
-    return radices
+    return ip.factorize_ascending(n)
 
 
 def to_code(value, frac_w):
@@ -60,40 +54,13 @@ def input_codes(size, word_w, rng):
     return ramp + rand + [(0, 0)] * size
 
 
-def run_cfg(n, codes, data_dtype, coeff_dtype, twiddle_dtype, frac_w):
-    radices = factorize_ascending(n)
-    sizes, acc = [], 1
-    for r in radices:
-        sizes.append(n // acc)
-        acc *= r
-
-    stages = [
-        MixedRadix_SDF_stage_counter_ctrl_FXP(
-            config=r, stage_index=0, size=s, cfg_delay=s // r,
-            dtype=data_dtype, coeff_dtype=coeff_dtype, preadder_shift_bits=None,
-            overflow='wrap', rounding='half_up', capability=r,
-            twiddle_source='octant', twiddle_dtype=twiddle_dtype,
-            preadder_exit_round=True, preadder_internal_frac=22)
-        for r, s in zip(radices, sizes)
-    ]
-    # final scaler (mr_fft_scaler): x 2**total_shift/N with the quantized
-    # u2.<SCALE_FRAC> constant -- the top's output is the X/N convention
-    total_shift = sum({2: 1, 3: 2, 5: 3}[r] for r in radices)
-    scaler = MixedRadix_FinalScaler_FXP(
-        size=n, total_shift=total_shift, dtype=data_dtype,
-        output_dtype=data_dtype, rounding='half_up', overflow='wrap',
-        quantized_scale_frac=SCALE_FRAC)
-
+def run_cfg(n, codes, frac_w, word_int, coeff_int, coeff_frac, scaling, r22):
     scale = 2.0 ** frac_w
-    out = []
-    for (re, im) in codes:
-        y = complex(re / scale, im / scale)
-        for st in stages:
-            y = st.calculate(y)
-        y = scaler.scale_sample(y)
-        out.append((to_code(y.real, frac_w), to_code(y.imag, frac_w)))
-
-    lat = sum((r - 1) * (s // r) for r, s in zip(radices, sizes))
+    samples = [complex(re / scale, im / scale) for (re, im) in codes]
+    out, lat = ip.run_stream(n, samples, scaling=scaling, r22=r22,
+                             word_int=word_int, word_frac=frac_w,
+                             coeff_int=coeff_int, coeff_frac=coeff_frac)
+    out = [(to_code(y.real, frac_w), to_code(y.imag, frac_w)) for y in out]
     return out[lat:lat + N_FRAMES * n]
 
 
@@ -123,18 +90,19 @@ if __name__ == "__main__":
     ap.add_argument("--sizes", type=int, nargs="+", default=DEFAULT_SIZES)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--csv", default="rtl/tb/chain_vectors.csv")
+    ap.add_argument("--scaling", choices=["fixed", "balanced"], default=ip.DEFAULT_SCALING,
+                    help="scaling schedule (RTL c_balanced_scaling)")
+    ap.add_argument("--r22", action=argparse.BooleanOptionalAction, default=ip.DEFAULT_R22,
+                    help="radix-2^2 pairs (RTL c_use_r22)")
     a = ap.parse_args()
 
     word_w = a.int + a.frac
-    data_dtype = f"fxp-s{word_w}/{a.frac}"
-    coeff_dtype = f"fxp-s{a.coeff_int + a.coeff_frac}/{a.coeff_frac}"
-    twiddle_dtype = coeff_dtype
 
     rng = np.random.default_rng(a.seed)
     cfgs = []
     for n in a.sizes:
         cin = input_codes(n, word_w, rng)
-        exp = run_cfg(n, cin, data_dtype, coeff_dtype, twiddle_dtype, a.frac)
+        exp = run_cfg(n, cin, a.frac, a.int, a.coeff_int, a.coeff_frac, a.scaling, a.r22)
         cfgs.append(dict(n=n, cin=cin, exp=exp))
         print(f"N={n:4d}: radices {factorize_ascending(n)}, "
               f"{len(cin)} in / {len(exp)} expected")

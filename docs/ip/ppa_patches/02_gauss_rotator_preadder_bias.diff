@@ -1,0 +1,354 @@
+diff --git a/rtl/src/mr_fft_preadder.vhd b/rtl/src/mr_fft_preadder.vhd
+--- a/rtl/src/mr_fft_preadder.vhd	2026-12-07 12:41:57
++++ b/rtl/src/mr_fft_preadder.vhd	2026-12-07 12:41:57
+@@ -60,34 +60,39 @@
+ 	-- half-up rounding constants (+half LSB then truncate)
+ 	constant c_prod_half : sfixed(0 downto -(c_fxp_prod_frac_width + 1)) :=
+ 		to_sfixed(2.0 ** (-(c_fxp_prod_frac_width + 1)), 0, -(c_fxp_prod_frac_width + 1));
+-	constant c_exit_half_1 : t_acc := to_sfixed(2.0 ** (1 - c_fxp_frac_width - 1),
+-	                                            c_fxp_prod_int_width, -c_fxp_prod_frac_width);
+-	constant c_exit_half_2 : t_acc := to_sfixed(2.0 ** (2 - c_fxp_frac_width - 1),
+-	                                            c_fxp_prod_int_width, -c_fxp_prod_frac_width);
+-	constant c_exit_half_3 : t_acc := to_sfixed(2.0 ** (3 - c_fxp_frac_width - 1),
+-	                                            c_fxp_prod_int_width, -c_fxp_prod_frac_width);
+ 
+-	-- scaling shift plus half-up rounding back to s2.16. shift amounts are literals,
+-	-- xsim 2022.2 crashes on shift_right with a variable amount.
++	-- half-up rounding bias of the exit, 2^(s-17) for shift s. every output of the
++	-- butterfly contains x0 exactly once and all adds are exact, so the bias is
++	-- added once to x0 instead of once per output (bit-exact).
++	function f_exit_bias(s0 : std_logic_vector(1 downto 0)) return t_cmplx_wide is
++		variable b : t_cmplx_wide;
++	begin
++		case s0 is
++			when "00"   => b.re := to_sfixed(2.0 ** (-16), b.re);
++			when "01"   => b.re := to_sfixed(2.0 ** (-15), b.re);
++			when others => b.re := to_sfixed(2.0 ** (-14), b.re);
++		end case;
++		b.im := b.re;
++		return b;
++	end function f_exit_bias;
++
++	-- scaling shift and truncation back to s2.16 (bias already in the value).
++	-- shift amounts are literals, xsim 2022.2 crashes on shift_right with a variable amount.
+ 	-- s0: "00" radix-2 (shift 1), "01" radix-3 (2), else radix-5 (3)
+ 	function f_exit_round(value : t_acc; s0 : std_logic_vector(1 downto 0)) return t_comp is
+ 		variable v : t_acc;
+ 	begin
+ 		case s0 is
+-			when "00" =>
+-				v := resize(value + c_exit_half_1, v, fixed_wrap, fixed_truncate);
+-				v := shift_right(v, 1);
+-			when "01" =>
+-				v := resize(value + c_exit_half_2, v, fixed_wrap, fixed_truncate);
+-				v := shift_right(v, 2);
+-			when others =>
+-				v := resize(value + c_exit_half_3, v, fixed_wrap, fixed_truncate);
+-				v := shift_right(v, 3);
++			when "00"   => v := shift_right(value, 1);
++			when "01"   => v := shift_right(value, 2);
++			when others => v := shift_right(value, 3);
+ 		end case;
+ 		return resize(v, c_fxp_int_width - 1, -c_fxp_frac_width, fixed_wrap, fixed_truncate);
+ 	end function f_exit_round;
+ 
+ 	signal input_x0_wide, input_x1_wide, input_x2_wide, input_x3_wide, input_x4_wide : t_cmplx_wide;
++	-- x0 plus the exit rounding bias of the active radix
++	signal x0b : t_cmplx_wide;
+ 
+ begin
+ 
+@@ -98,8 +103,18 @@
+ 	input_x3_wide <= resize(i_x3, input_x3_wide);
+ 	input_x4_wide <= resize(i_x4, input_x4_wide);
+ 
++	GEN_X0B_2: if G_CAPABILITY = 2 generate
++		x0b <= input_x0_wide + f_exit_bias(i_s0);
++	end generate;
++	GEN_X0B_1: if G_CAPABILITY = 1 generate
++		x0b <= input_x0_wide + f_exit_bias('0' & i_s0(0));
++	end generate;
++	GEN_X0B_0: if G_CAPABILITY = 0 generate
++		x0b <= input_x0_wide + f_exit_bias("00");
++	end generate;
++
+ 	GEN_235: if G_CAPABILITY = 2 and not G_PIPELINE generate
+-		PROC_CALC_235: process(input_x0_wide, input_x1_wide, input_x2_wide, input_x3_wide, input_x4_wide, i_s0, i_s1)
++		PROC_CALC_235: process(x0b, input_x1_wide, input_x2_wide, input_x3_wide, input_x4_wide, i_s0, i_s1)
+ 			variable t2_s0_mux_out                : t_cmplx_wide;
+ 			variable t2_mul1_in                   : t_cmplx_coeff;
+ 			variable r1, r2, r3, r4               : t_cmplx_raw;
+@@ -109,7 +124,7 @@
+ 			variable v0, v1, v2, v3, v4           : t_acc;
+ 		begin
+ 			-- stage 0
+-			t0(0) := input_x0_wide;
++			t0(0) := x0b;
+ 			t0(1) := input_x1_wide + input_x4_wide;
+ 			t0(2) := input_x2_wide + input_x3_wide;
+ 			t0(3) := input_x1_wide - input_x4_wide;
+@@ -239,7 +254,7 @@
+ 	end generate GEN_235;
+ 
+ 	GEN_23: if G_CAPABILITY = 1 and not G_PIPELINE generate
+-		PROC_CALC_23: process(input_x0_wide, input_x1_wide, input_x2_wide, i_s0)
++		PROC_CALC_23: process(x0b, input_x1_wide, input_x2_wide, i_s0)
+ 			variable t1_s0_mux_out          : t_cmplx_wide;
+ 			variable r1                     : t_cmplx_raw;
+ 			variable t0                     : t_cmplx_wide_array;
+@@ -249,7 +264,7 @@
+ 			variable v0, v1, v2             : t_acc;
+ 		begin
+ 			-- stage 0
+-			t0(0) := input_x0_wide;
++			t0(0) := x0b;
+ 			t0(1) := input_x1_wide + input_x2_wide;
+ 			t0(2) := input_x1_wide - input_x2_wide;
+ 
+@@ -309,13 +324,13 @@
+ 	end generate GEN_23;
+ 
+ 	GEN_2: if G_CAPABILITY = 0 and not G_PIPELINE generate
+-		PROC_CALC_2: process(input_x0_wide, input_x1_wide)
++		PROC_CALC_2: process(x0b, input_x1_wide)
+ 			variable t1     : t_cmplx_wide_array;
+ 			variable v0, v1 : t_acc;
+ 		begin
+ 			-- stage 1
+-			t1(0) := input_x0_wide + input_x1_wide;
+-			t1(1) := input_x0_wide - input_x1_wide;
++			t1(0) := x0b + input_x1_wide;
++			t1(1) := x0b - input_x1_wide;
+ 
+ 			-- output: shift by 1 and round
+ 			v0 := resize(t1(0).re, v0);
+@@ -336,6 +351,8 @@
+ 
+ 	GEN_235_PIPE: if G_CAPABILITY = 2 and G_PIPELINE generate  -- latency 3
+ 		signal t1_r : t_cmplx_wide_array;
++		-- t0(1), t0(2) for the DSP pre-adder of the k6/k2 product
++		signal t01_r, t02_r : t_cmplx_wide;
+ 		signal t2_add0_r, t2_add1_r : t_cmplx_wide;
+ 		signal r1_r, r2_r, r3_r, r4_r : t_cmplx_raw;
+ 		signal t3_r : t_cmplx_prod_array;
+@@ -348,7 +365,7 @@
+ 			variable t0, t1 : t_cmplx_wide_array;
+ 		begin
+ 			if rising_edge(i_clk) then
+-				t0(0) := input_x0_wide;
++				t0(0) := x0b;
+ 				t0(1) := input_x1_wide + input_x4_wide;
+ 				t0(2) := input_x2_wide + input_x3_wide;
+ 				t0(3) := input_x1_wide - input_x4_wide;
+@@ -356,12 +373,16 @@
+ 
+ 				t1(0) := t0(0);
+ 				t1(1) := t0(1) + t0(2);
+-				t1(2) := t0(1) - t0(2);
++				-- t1(2) = t0(1) - t0(2) and t1(5) = t0(3) + t0(4) move into the
++				-- DSP pre-adders of their products (cut 2), same values
++				t1(2) := t0(1);
+ 				t1(3) := t0(3);
+ 				t1(4) := t0(4);
+-				t1(5) := t0(3) + t0(4);
++				t1(5) := t0(2);
+ 
+ 				t1_r <= t1;
++				t01_r <= t0(1);
++				t02_r <= t0(2);
+ 			end if;
+ 		end process PROC_STAGE_A;
+ 
+@@ -369,6 +390,7 @@
+ 		PROC_STAGE_B: process(i_clk)
+ 			variable t2_s0_mux_out : t_cmplx_wide;
+ 			variable t2_mul1_in : t_cmplx_coeff;
++			variable a12, a5 : t_cmplx_wide;
+ 		begin
+ 			if rising_edge(i_clk) then
+ 				t2_add0_r <= t1_r(0) + t1_r(1);
+@@ -395,14 +417,16 @@
+ 						t2_mul1_in := c_k2; -- default case, no multiplication
+ 				end case;
+ 
+-				r1_r.re <= resize(t1_r(2).re * t2_mul1_in.re - t1_r(2).im * t2_mul1_in.im + c_prod_half, r1_r.re, fixed_wrap, fixed_truncate);
+-				r1_r.im <= resize(t1_r(2).re * t2_mul1_in.im + t1_r(2).im * t2_mul1_in.re + c_prod_half, r1_r.im, fixed_wrap, fixed_truncate);
++				a12 := t01_r - t02_r;      -- DSP pre-adder (D - A)
++				a5  := t1_r(3) + t1_r(4);  -- DSP pre-adder (D + A)
++				r1_r.re <= resize(a12.re * t2_mul1_in.re - a12.im * t2_mul1_in.im + c_prod_half, r1_r.re, fixed_wrap, fixed_truncate);
++				r1_r.im <= resize(a12.re * t2_mul1_in.im + a12.im * t2_mul1_in.re + c_prod_half, r1_r.im, fixed_wrap, fixed_truncate);
+ 				r2_r.re <= resize(t1_r(3).re * c_k3.re - t1_r(3).im * c_k3.im + c_prod_half, r2_r.re, fixed_wrap, fixed_truncate);
+ 				r2_r.im <= resize(t1_r(3).re * c_k3.im + t1_r(3).im * c_k3.re + c_prod_half, r2_r.im, fixed_wrap, fixed_truncate);
+ 				r3_r.re <= resize(t1_r(4).re * c_k5.re - t1_r(4).im * c_k5.im + c_prod_half, r3_r.re, fixed_wrap, fixed_truncate);
+ 				r3_r.im <= resize(t1_r(4).re * c_k5.im + t1_r(4).im * c_k5.re + c_prod_half, r3_r.im, fixed_wrap, fixed_truncate);
+-				r4_r.re <= resize(t1_r(5).re * c_k4.re - t1_r(5).im * c_k4.im + c_prod_half, r4_r.re, fixed_wrap, fixed_truncate);
+-				r4_r.im <= resize(t1_r(5).re * c_k4.im + t1_r(5).im * c_k4.re + c_prod_half, r4_r.im, fixed_wrap, fixed_truncate);
++				r4_r.re <= resize(a5.re * c_k4.re - a5.im * c_k4.im + c_prod_half, r4_r.re, fixed_wrap, fixed_truncate);
++				r4_r.im <= resize(a5.re * c_k4.im + a5.im * c_k4.re + c_prod_half, r4_r.im, fixed_wrap, fixed_truncate);
+ 			end if;
+ 		end process PROC_STAGE_B;
+ 
+@@ -497,6 +521,8 @@
+ 
+ 	GEN_23_PIPE: if G_CAPABILITY = 1 and G_PIPELINE generate  -- latency 3
+ 		signal t0_r : t_cmplx_wide_array;
++		-- x1, x2 for the DSP pre-adder of the k6 product
++		signal x1_r, x2_r : t_cmplx_wide;
+ 		signal t1_add0_r, t1_add1_r : t_cmplx_wide;
+ 		signal r1_r : t_cmplx_raw;
+ 		signal t2_r : t_cmplx_prod_array;
+@@ -509,16 +535,19 @@
+ 			variable t0 : t_cmplx_wide_array;
+ 		begin
+ 			if rising_edge(i_clk) then
+-				t0(0) := input_x0_wide;
++				t0(0) := x0b;
+ 				t0(1) := input_x1_wide + input_x2_wide;
+-				t0(2) := input_x1_wide - input_x2_wide;
++				t0(2) := input_x1_wide;    -- unused, x1 - x2 moves into the DSP pre-adder
+ 				t0_r <= t0;
++				x1_r <= input_x1_wide;
++				x2_r <= input_x2_wide;
+ 			end if;
+ 		end process PROC_STAGE_A;
+ 
+ 		-- cut 2: t1 sums and the biased raw k6 product
+ 		PROC_STAGE_B: process(i_clk)
+ 			variable t1_s0_mux_out : t_cmplx_wide;
++			variable a2 : t_cmplx_wide;
+ 		begin
+ 			if rising_edge(i_clk) then
+ 				t1_add0_r <= t0_r(0) + t0_r(1);
+@@ -534,8 +563,9 @@
+ 
+ 				t1_add1_r <= t0_r(0) - t1_s0_mux_out;
+ 
+-				r1_r.re <= resize(t0_r(2).re * c_k6.re - t0_r(2).im * c_k6.im + c_prod_half, r1_r.re, fixed_wrap, fixed_truncate);
+-				r1_r.im <= resize(t0_r(2).re * c_k6.im + t0_r(2).im * c_k6.re + c_prod_half, r1_r.im, fixed_wrap, fixed_truncate);
++				a2 := x1_r - x2_r;         -- DSP pre-adder (D - A)
++				r1_r.re <= resize(a2.re * c_k6.re - a2.im * c_k6.im + c_prod_half, r1_r.re, fixed_wrap, fixed_truncate);
++				r1_r.im <= resize(a2.re * c_k6.im + a2.im * c_k6.re + c_prod_half, r1_r.im, fixed_wrap, fixed_truncate);
+ 			end if;
+ 		end process PROC_STAGE_B;
+ 
+@@ -594,8 +624,8 @@
+ 			variable v0, v1 : t_acc;
+ 		begin
+ 			if rising_edge(i_clk) then
+-				t1(0) := input_x0_wide + input_x1_wide;
+-				t1(1) := input_x0_wide - input_x1_wide;
++				t1(0) := x0b + input_x1_wide;
++				t1(1) := x0b - input_x1_wide;
+ 
+ 				v0 := resize(t1(0).re, v0);
+ 				v1 := resize(t1(1).re, v1);
+diff --git a/rtl/src/mr_fft_rotator.vhd b/rtl/src/mr_fft_rotator.vhd
+--- a/rtl/src/mr_fft_rotator.vhd	2026-12-07 12:41:57
++++ b/rtl/src/mr_fft_rotator.vhd	2026-12-07 12:41:57
+@@ -51,49 +51,61 @@
+ 	end generate GEN_COMB;
+ 
+ 	GEN_PIPE: if G_PIPELINE generate
+-		-- stages A1/A2: operand registers
+-		signal a_r1, b_r1, a_r : sfixed(c_fxp_int_width - 1 downto -c_fxp_frac_width);
+-		signal b_r : sfixed(c_fxp_int_width - 1 downto -c_fxp_frac_width);
+-		signal c_r1, d_r1, c_r : sfixed(c_twiddle_int_width - 1 downto -c_twiddle_frac_width);
+-		signal d_r : sfixed(c_twiddle_int_width - 1 downto -c_twiddle_frac_width);
+-		-- stage B: products
+-		signal p_ac, p_bd, p_ad, p_bc : t_prod;
+-		-- stage C: full-precision components
+-		signal re_full, im_full : t_prod_sum;
+-		-- valid pipeline (A1, A2, B, C, D)
++		-- 3-multiplier (Gauss) form, exact before the single rounding:
++		--   k1 = c (a + b) + half,  k2 = a (d - c),  k3 = b (c + d)
++		--   re = k1 - k3 = ac - bd + half,  im = k1 + k2 = ad + bc + half
++		-- DSP48E1 map: each sum is a pre-adder (AD reg), the other operand on B.
++		-- K1: D=a A=b B=c C=half. K3: D=d A=c B=b, P = PCIN(k1) - M.
++		-- K2: D=d A=c B=a, P = C(k1) + M. K2/K3 start one cycle later.
++		subtype t_d is sfixed(c_fxp_int_width - 1 downto -c_fxp_frac_width);
++		subtype t_t is sfixed(c_twiddle_int_width - 1 downto -c_twiddle_frac_width);
++		subtype t_sum is sfixed(c_fxp_int_width downto -c_fxp_frac_width);        -- s3.16
++		subtype t_tsum is sfixed(c_twiddle_int_width downto -c_twiddle_frac_width); -- s3.16
++		subtype t_m is sfixed(c_fxp_int_width + c_twiddle_int_width
++		                      downto -(c_fxp_frac_width + c_twiddle_frac_width));   -- s5.32
++		subtype t_p1 is sfixed(c_fxp_int_width + c_twiddle_int_width + 1
++		                       downto -(c_fxp_frac_width + c_twiddle_frac_width));  -- s6.32
++		subtype t_p2 is sfixed(c_fxp_int_width + c_twiddle_int_width + 2
++		                       downto -(c_fxp_frac_width + c_twiddle_frac_width));  -- s7.32
++		-- s1: input registers (A/D/B1)
++		signal a1, b1 : t_d;
++		signal c1, d1 : t_t;
++		-- s2: K1 pre-adder, delayed operands for K2/K3 (A2/B2, one fabric reg for d)
++		signal ab2 : t_sum;
++		signal a2, b2 : t_d;
++		signal c2, d2 : t_t;
++		-- s3: K1 product (M), K2/K3 pre-adders (AD), B2 for K2/K3
++		signal k1m : t_m;
++		signal dmc3, cpd3 : t_tsum;
++		signal a3, b3 : t_d;
++		-- s4: K1 P (with bias), K2/K3 products (M)
++		signal k1p : t_p1;
++		signal k2m, k3m : t_m;
++		-- s5: K2/K3 P
++		signal re_p, im_p : t_p2;
+ 		signal v : std_logic_vector(1 to 5);
+ 	begin
+-
+ 		PROC_PIPE: process(i_clk)
+ 		begin
+ 			if rising_edge(i_clk) then
+-				-- stage A1
+-				a_r1 <= i_sample.re;
+-				b_r1 <= i_sample.im;
+-				c_r1 <= i_twiddle.re;
+-				d_r1 <= i_twiddle.im;
++				a1 <= i_sample.re;  b1 <= i_sample.im;
++				c1 <= i_twiddle.re; d1 <= i_twiddle.im;
+ 
+-				-- stage A2
+-				a_r <= a_r1;
+-				b_r <= b_r1;
+-				c_r <= c_r1;
+-				d_r <= d_r1;
++				ab2 <= a1 + b1;
++				a2 <= a1; b2 <= b1; c2 <= c1; d2 <= d1;
+ 
+-				-- stage B: (a + jb)(c + jd) needs ac, bd, ad, bc
+-				p_ac <= a_r * c_r;
+-				p_bd <= b_r * d_r;
+-				p_ad <= a_r * d_r;
+-				p_bc <= b_r * c_r;
++				k1m  <= ab2 * c2;
++				dmc3 <= d2 - c2;
++				cpd3 <= c2 + d2;
++				a3 <= a2; b3 <= b2;
+ 
+-				-- stage C: full precision, no quantization yet
+-				re_full <= p_ac - p_bd;
+-				im_full <= p_ad + p_bc;
++				k1p <= resize(k1m + c_half, k1p, fixed_wrap, fixed_truncate);
++				k2m <= resize(a3 * dmc3, k2m, fixed_wrap, fixed_truncate);
++				k3m <= resize(b3 * cpd3, k3m, fixed_wrap, fixed_truncate);
+ 
+-				-- stage D: half-up rounding, same as the "*" operator
+-				o_sample.re <= resize(re_full + c_half, o_sample.re, fixed_wrap, fixed_truncate);
+-				o_sample.im <= resize(im_full + c_half, o_sample.im, fixed_wrap, fixed_truncate);
++				re_p <= resize(k1p - k3m, re_p, fixed_wrap, fixed_truncate);
++				im_p <= resize(k1p + k2m, im_p, fixed_wrap, fixed_truncate);
+ 
+-				-- valid alongside
+ 				if i_reset = '1' then
+ 					v <= (others => '0');
+ 				else
+@@ -102,8 +114,10 @@
+ 			end if;
+ 		end process PROC_PIPE;
+ 
++		-- the bias is already in k1, the exit is a plain bit select
++		o_sample.re <= resize(re_p, o_sample.re, fixed_wrap, fixed_truncate);
++		o_sample.im <= resize(im_p, o_sample.im, fixed_wrap, fixed_truncate);
+ 		o_valid <= v(5);
+-
+ 	end generate GEN_PIPE;
+ 
+ end architecture rtl;

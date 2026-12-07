@@ -7,6 +7,7 @@ use ieee.fixed_float_types.all;
 -- Custom packages
 library work;
 use work.mr_fft_pkg.all;
+use work.twiddle_pkg.all;
 
 
 entity mr_fft_stage is
@@ -18,7 +19,17 @@ entity mr_fft_stage is
     G_PIPELINE : boolean := true;
     -- rom_style of the twiddle table, "block" for the big tables
     G_TWIDDLE_ROM_STYLE : string := "auto";
-    G_FIFO_RAM_STYLE    : string := "auto"
+    G_FIFO_RAM_STYLE    : string := "auto";
+    -- exit shift per config (index as G_CONFIGS): 1, 2 or 3 bits, 0 = from the
+    -- radix (1/2/3). the chain gives f_slot_shifts (balanced schedule).
+    G_SHIFTS   : t_nat_arr := (0 => 0);
+    -- 1 = first stage of a radix-2^2 pair (capability 0 only): X1 positions
+    -- k >= D/2 are multiplied by -j, nothing else is rotated. no twiddle ROM,
+    -- no rotator. 0 = normal.
+    G_ROT_MODE : natural := 0;
+    -- per config: 1 = second stage of a radix-2^2 pair. arm p, position k of
+    -- block b is rotated by W_(2N)^((q + 2p) k), q = parity of b (radix 2 only)
+    G_TW_DEFER : t_nat_arr := (0 => 0)
 	);
 	port (
 		i_clk : in  std_logic;
@@ -61,8 +72,45 @@ architecture rtl of mr_fft_stage is
   -- one result block plus the pipeline overlap, so streaming never stalls at the joint phase
   constant C_RESULT_DEPTH    : natural := C_DELAY_CNT + C_PRE_LAT + 2;
 
-  -- last stage (delay 1) only rotates by W^0: no ROM, no multiplier
-  constant C_NEED_ROT : boolean := C_DELAY_CNT > 1;
+  -- value of a per-config generic table, 0 when the table is shorter (default)
+  function f_cfg_nat(arr : t_nat_arr; i : natural) return natural is
+  begin
+    if i >= arr'low and i <= arr'high then
+      return arr(i);
+    end if;
+    return 0;
+  end function f_cfg_nat;
+
+  -- radix-2^2 pair-first slot: exact -j rotation only
+  constant C_TRIVIAL : boolean := G_ROT_MODE = 1;
+
+  function f_check_rot_mode return boolean is
+  begin
+    assert G_ROT_MODE = 0 or G_CAPABILITY = 0
+      report "mr_fft_stage: G_ROT_MODE = 1 (radix-2^2 pair-first) needs capability 0"
+      severity failure;
+    return true;
+  end function f_check_rot_mode;
+  constant C_ROT_MODE_OK : boolean := f_check_rot_mode;
+
+  -- twiddle configs: a deferred config reads the table of size 2N
+  function f_tw_configs return t_config_arr is
+    variable t : t_config_arr(G_CONFIGS'range) := G_CONFIGS;
+  begin
+    for i in G_CONFIGS'range loop
+      if f_cfg_nat(G_TW_DEFER, i - G_CONFIGS'low) = 1 then
+        assert G_CONFIGS(i).radix = 2
+          report "mr_fft_stage: a deferred twiddle needs a radix-2 config" severity failure;
+        t(i).size := 2 * G_CONFIGS(i).size;
+      end if;
+    end loop;
+    return t;
+  end function f_tw_configs;
+  constant C_TW_CONFIGS : t_config_arr := f_tw_configs;
+
+  -- last stage (delay 1) only rotates by W^0, a pair-first stage only by -j:
+  -- no ROM, no multiplier
+  constant C_NEED_ROT : boolean := C_DELAY_CNT > 1 and not C_TRIVIAL;
 
   -- block RAM tables use the BRAM output register, one more cycle of latency
   constant C_TW_OUT_REG : boolean := G_TWIDDLE_ROM_STYLE = "block";
@@ -73,7 +121,11 @@ architecture rtl of mr_fft_stage is
 
   -- rotator: twiddle exponent range
   constant C_MAX_SIZE : natural := get_max_size(G_CONFIGS);
-  constant C_TW_K_W   : natural := clogb2(C_MAX_SIZE);
+  -- grouped twiddle tables: exponent runs in the master domain (k * V/N)
+  constant C_TW_MAX   : natural := f_grp_max_v(C_TW_CONFIGS);
+  constant C_TW_K_W   : natural := clogb2(C_TW_MAX);
+  constant C_TW_STRIDE : t_natarr := f_grp_stride(C_TW_CONFIGS);
+  constant C_TW_MAX_ST : natural := f_grp_max_stride(C_TW_CONFIGS);
   -- output skid: the credit counts everything in flight through the rotator
   constant C_SKID_DEPTH : natural := C_TW_LAT + C_ROT_LAT + 4;
 
@@ -93,7 +145,7 @@ architecture rtl of mr_fft_stage is
     for i in 0 to C_NUM_CFGS - 1 loop
       c := G_CONFIGS(G_CONFIGS'low + i);
       t(i) := std_logic_vector(to_unsigned(
-          (c.size / c.radix) mod 2**(clogb2(C_DELAY_CNT)), clogb2(C_DELAY_CNT)));
+          (c.size / c.radix - 1) mod 2**(clogb2(C_DELAY_CNT)), clogb2(C_DELAY_CNT)));
     end loop;
     return t;
   end function f_delay_tbl;
@@ -106,9 +158,10 @@ architecture rtl of mr_fft_stage is
   -- init so radix is never 0 at time zero
   signal config       : t_config := G_CONFIGS(G_CONFIGS'low);
   signal bypass       : std_logic;     -- selected entry is a bypass
-  signal config_delay : std_logic_vector(clogb2(C_DELAY_CNT) - 1 downto 0);
-  -- delay - 1, registered so the compares start from a flop
+  -- delay - 1 straight from the table, registered so the compares start from a flop
   signal delay_last_r : unsigned(clogb2(C_DELAY_CNT) - 1 downto 0);
+  signal in_delay_last, out_delay_last, out_last : std_logic;
+  signal fill_oh : std_logic_vector(C_NUM_FIFOS - 1 downto 0);
   -- radix - 1, same reason
   signal radix_m1     : unsigned(clogb2(C_MAX_RADIX) - 1 downto 0);
 
@@ -178,7 +231,18 @@ architecture rtl of mr_fft_stage is
   -- the word is delayed C_TW_LAT cycles to meet the twiddle
   signal rot_beat    : std_logic;
   signal rot_word    : t_cmplx;
-  signal rot_exp     : integer range 0 to C_MAX_SIZE - 1;
+  signal rot_exp     : integer range 0 to C_TW_MAX - 1;
+  signal tw_stride   : natural range 0 to C_TW_MAX_ST;
+  signal tw_stride2  : natural range 0 to 2 * C_TW_MAX_ST;   -- 2 x stride
+  signal tw_stride3  : natural range 0 to 3 * C_TW_MAX_ST;   -- 3 x stride
+  signal tw_defer    : std_logic;   -- selected config has a deferred twiddle
+
+  -- exit shift code of the selected config for the preadder i_shift port
+  signal shift_code  : std_logic_vector(1 downto 0);
+
+  -- radix-2^2 pair-first: D/2 - 1 of the selected config, and the -j select
+  signal half_last_r : unsigned(clogb2(C_DELAY_CNT) - 1 downto 0);
+  signal neg_j       : std_logic := '0';
   signal rot_exp_slv : std_logic_vector(C_TW_K_W - 1 downto 0);
   signal rot_out_valid : std_logic;
   signal rot_out_data  : t_cmplx;
@@ -207,7 +271,7 @@ architecture rtl of mr_fft_stage is
   signal out_cnt_radix : std_logic_vector(clogb2(C_MAX_RADIX) - 1 downto 0);
 begin
 
-  in_last <= '1' when unsigned(phase) = radix_m1 else '0';
+
 
   o_ready_int <= o_ready_pre and cfg_ok;
 
@@ -278,9 +342,12 @@ begin
       );
     
   else generate
-    -- delay 1 stage: W = 1, write straight into the skid
+    -- delay 1 stage: W = 1, write straight into the skid. a radix-2^2
+    -- pair-first stage multiplies by -j (re' = im, im' = -re) when neg_j.
     rot_out_valid <= rot_beat;
-    rot_out_data  <= rot_word;
+    rot_out_data.re <= rot_word.im when neg_j = '1' else rot_word.re;
+    rot_out_data.im <= resize(-rot_word.re, rot_word.im, fixed_wrap, fixed_truncate)
+                       when neg_j = '1' else rot_word.im;
   end generate GEN_ROT_MULT;
 
   skid_we <= rot_out_valid when bypass = '0' else in_beat;
@@ -288,7 +355,8 @@ begin
 
   SKID_INST: entity work.mr_fft_fifo
     generic map (
-      G_DEPTH => C_SKID_DEPTH
+      G_DEPTH => C_SKID_DEPTH,
+      G_RAM_STYLE => "distributed"
     )
     port map (
       i_clk       => i_clk,
@@ -306,29 +374,28 @@ begin
     signal res_head_valid : std_logic;
     signal res_head_word  : t_cmplx;
     -- twiddle exponent p*k for arm p, position k. restarts at every block, never exceeds size.
-    signal tw_exp : integer range 0 to C_MAX_SIZE - 1;
+    signal tw_exp : integer range 0 to C_TW_MAX - 1;
   begin
 
     -- output counters walk all radix result blocks
-    out_cnt_radix <= std_logic_vector(to_unsigned(config.radix, clogb2(C_MAX_RADIX)));
+    out_cnt_radix <= std_logic_vector(radix_m1);   -- radix - 1
 
     res_credit_ok <= '1' when res_outstanding < C_RESULT_DEPTH else '0';
 
     -- fill phases wait on delay FIFO space, the joint phase on result credit. i_ready not involved.
-    PROC_O_READY: process(bypass, out_credit_ok, in_last, res_credit_ok, fifos_full, phase)
-      variable v_idx : integer;
+    PROC_O_READY: process(all)
+      variable v_fill_ok : std_logic;
     begin
-      v_idx := to_integer(unsigned(phase));
+      v_fill_ok := '0';
+      for i in 0 to C_NUM_FIFOS - 1 loop
+        v_fill_ok := v_fill_ok or (fill_oh(i) and not fifos_full(i));
+      end loop;
       if bypass = '1' then
-        -- bypass: accept while the skid has credit
         o_ready_pre <= out_credit_ok;
       elsif in_last = '1' then
         o_ready_pre <= res_credit_ok;
-      elsif v_idx < C_NUM_FIFOS then
-        o_ready_pre <= not fifos_full(v_idx);
       else
-        -- only during a reconfig transient
-        o_ready_pre <= '0';
+        o_ready_pre <= v_fill_ok;   -- '0' only in a reconfig transient
       end if;
     end process PROC_O_READY;
 
@@ -354,16 +421,39 @@ begin
     rot_word <= res_head_word;
 
     GEN_TW_EXP: if C_NEED_ROT generate
+      -- exponent step of the current arm, out_phase * stride, kept as a
+      -- register that grows by the stride at each arm boundary (no multiplier)
+      signal arm_inc : integer range 0 to C_TW_MAX - 1;
+      -- parity of the output block (radix-2^2 deferred twiddle)
+      signal out_par : std_logic;
+    begin
+      -- normal: arm p uses the step p x stride. deferred (radix 2): arm p of a
+      -- block with parity q uses (q + 2p) x stride of the 2N table
       PROC_TW_EXP: process(i_clk)
       begin
         if rising_edge(i_clk) then
           if i_reset = '1' then
-            tw_exp <= 0;
+            tw_exp  <= 0;
+            arm_inc <= 0;
+            out_par <= '0';
           elsif drain_beat = '1' then
-            if unsigned(out_delay_cnt) = delay_last_r then
-              tw_exp <= 0;   -- block boundary, restart at W^0
+            if out_delay_last = '1' then
+              tw_exp <= 0;   -- arm boundary, restart at W^0
+              if out_last = '1' then
+                -- next block starts at arm 0
+                out_par <= not out_par;
+                if tw_defer = '1' and out_par = '0' then
+                  arm_inc <= tw_stride;          -- next block has parity 1
+                else
+                  arm_inc <= 0;
+                end if;
+              elsif tw_defer = '1' then
+                arm_inc <= arm_inc + tw_stride2; -- next arm, deferred
+              else
+                arm_inc <= arm_inc + tw_stride;  -- next arm
+              end if;
             else
-              tw_exp <= tw_exp + to_integer(unsigned(out_phase));
+              tw_exp <= tw_exp + arm_inc;
             end if;
           end if;
         end if;
@@ -380,8 +470,7 @@ begin
           res_outstanding <= 0;
         else
           v_inc := joint_beat = '1';
-          v_dec := drain_beat = '1' and
-                   unsigned(out_phase) = radix_m1;
+          v_dec := drain_beat = '1' and out_last = '1';
           if v_inc and not v_dec then
             res_outstanding <= res_outstanding + 1;
           elsif v_dec and not v_inc then
@@ -409,9 +498,9 @@ begin
 
     -- delay FIFOs: write on fill beats, pop all used arms on joint beats
     GEN_FIFOS_DATA_IN: for i in 0 to C_NUM_FIFOS - 1 generate
-      fifos_data_in(i) <= input_demux_out(i);
+      fifos_data_in(i) <= input_sample;   -- no demux, the write enable picks the FIFO
     end generate GEN_FIFOS_DATA_IN;
-    fifos_we_g <= fifos_we when (core_beat = '1' and in_last = '0') else (others => '0');
+    fifos_we_g <= fill_oh when core_beat = '1' else (others => '0');
     fifos_re_g <= radix_mask when joint_beat = '1' else (others => '0');
 
     -- result FIFOs: write when results land, pop the current head on drain
@@ -438,11 +527,11 @@ begin
   GEN_FLOW_RADIX2: if G_CAPABILITY = 0 generate
     signal pending : std_logic;   -- X1 block stored and not yet drained
     -- twiddle exponent for the X1 block, steps of 1
-    signal tw_exp  : integer range 0 to C_MAX_SIZE - 1;
+    signal tw_exp  : integer range 0 to C_TW_MAX - 1;
   begin
 
     -- output counters walk the stored X1 block
-    out_cnt_radix <= std_logic_vector(radix_m1);
+    out_cnt_radix <= (others => '0');   -- the X1 block has one phase
     o_ready_pre <= out_credit_ok when bypass = '1'
                    else (out_credit_ok and not pending) when in_last = '1'
                    else not fifos_full(0);
@@ -453,34 +542,78 @@ begin
     rot_word <= fifos_data_out(0) when pending = '1' else preadder_outputs(0);
 
     GEN_TW_EXP: if C_NEED_ROT generate
+      -- radix-2^2 deferred twiddle: q = parity of the block. X0 (arm 0) of a
+      -- block with q = 1 is rotated by W_(2N)^k, X1 (arm 1) by W_(2N)^((q+2)k)
+      signal in_par  : std_logic;   -- parity of the input block (joint side)
+      signal x1_par  : std_logic;   -- parity of the stored X1 block
+      signal x0_exp  : integer range 0 to C_TW_MAX - 1;
+      signal x1_step : integer range 0 to 3 * C_TW_MAX_ST;
+    begin
+      x1_step <= tw_stride when tw_defer = '0'
+                 else tw_stride3 when x1_par = '1'
+                 else tw_stride2;
+
       PROC_TW_EXP: process(i_clk)
       begin
         if rising_edge(i_clk) then
           if i_reset = '1' then
             tw_exp <= 0;
-          elsif drain_beat = '1' then
-            if unsigned(out_delay_cnt) = delay_last_r then
-              tw_exp <= 0;   -- block boundary, restart at W^0
-            else
-              tw_exp <= tw_exp + 1;
+            x0_exp <= 0;
+            in_par <= '0';
+            x1_par <= '0';
+          else
+            if drain_beat = '1' then
+              if out_delay_last = '1' then
+                tw_exp <= 0;   -- block boundary, restart at W^0
+              else
+                tw_exp <= tw_exp + x1_step;
+              end if;
+            end if;
+            if joint_beat = '1' then
+              if in_delay_last = '1' then
+                x0_exp <= 0;
+                x1_par <= in_par;       -- parity of the X1 block now stored
+                in_par <= not in_par;
+              elsif tw_defer = '1' and in_par = '1' then
+                x0_exp <= x0_exp + tw_stride;
+              end if;
             end if;
           end if;
         end if;
       end process PROC_TW_EXP;
 
-      rot_exp <= tw_exp when pending = '1' else 0;
+      rot_exp <= tw_exp when pending = '1' else x0_exp;
     end generate GEN_TW_EXP;
+
+    -- radix-2^2 pair-first: -j on X1 positions k >= D/2
+    GEN_TRIVIAL: if C_TRIVIAL generate
+      signal q_r : std_logic;
+    begin
+      PROC_Q: process(i_clk)
+      begin
+        if rising_edge(i_clk) then
+          if i_reset = '1' then
+            q_r <= '0';
+          elsif drain_beat = '1' then
+            if out_delay_last = '1' then
+              q_r <= '0';
+            elsif unsigned(out_delay_cnt) = half_last_r then
+              q_r <= '1';
+            end if;
+          end if;
+        end if;
+      end process PROC_Q;
+      neg_j <= pending and q_r;
+    end generate GEN_TRIVIAL;
 
     PROC_PENDING: process(i_clk)
     begin
       if rising_edge(i_clk) then
         if i_reset = '1' then
           pending <= '0';
-        elsif joint_beat = '1' and
-              unsigned(delay_cnt) = delay_last_r then
+        elsif joint_beat = '1' and in_delay_last = '1' then
           pending <= '1';   -- butterfly frame complete, X1 block stored
-        elsif drain_beat = '1' and
-              unsigned(out_delay_cnt) = delay_last_r then
+        elsif drain_beat = '1' and out_delay_last = '1' then
           pending <= '0';   -- X1 block drained
         end if;
       end if;
@@ -514,6 +647,23 @@ begin
 
   end generate GEN_FIFOS;
 
+  -- simulation check: the control pops a delay FIFO without looking at its
+  -- valid flag, so a pop must never meet an empty head
+  -- synthesis translate_off
+  PROC_POP_CHECK: process(i_clk)
+  begin
+    if rising_edge(i_clk) then
+      if i_reset = '0' then
+        for i in 0 to C_NUM_FIFOS - 1 loop
+          assert not (fifos_re_g(i) = '1' and fifos_rd_valid(i) = '0')
+            report "mr_fft_stage: pop of delay FIFO " & integer'image(i) & " with no valid head"
+            severity error;
+        end loop;
+      end if;
+    end if;
+  end process PROC_POP_CHECK;
+  -- synthesis translate_on
+
   -- result FIFOs exist only in the capability 1/2 flow
   GEN_RESULT_FIFOS_EN: if G_CAPABILITY /= 0 generate
   begin
@@ -521,7 +671,8 @@ begin
       RESULT_FIFO_INST: entity work.mr_fft_fifo
         generic map (
           G_DEPTH      => C_RESULT_DEPTH,
-          G_RAM_STYLE  => G_FIFO_RAM_STYLE
+          G_RAM_STYLE  => G_FIFO_RAM_STYLE,
+          G_OUT_REG    => false   -- head feeds the out mux and rot_word_d(1)
         )
         port map (
           i_clk     => i_clk,
@@ -624,6 +775,7 @@ begin
 
       i_s0 => s0,
       i_s1 => s1,
+      i_shift => shift_code,
 
       o_X0 => preadder_outputs(0),
       o_X1 => preadder_outputs(1),
@@ -640,27 +792,48 @@ begin
         config_sel <= (others => '0');
         config     <= G_CONFIGS(G_CONFIGS'low);
         bypass     <= '0';
-        config_delay <= (others => '0');
+        delay_last_r <= (others => '0');
         radix_m1   <= to_unsigned(G_CONFIGS(G_CONFIGS'low).radix - 1, radix_m1'length);
       else
         config_sel <= i_config_sel;
         config     <= G_CONFIGS(G_CONFIGS'low + cfg_idx);
-        bypass     <= '1' when config.radix < 2 else '0';
-        config_delay <= C_DELAY_TBL(cfg_idx);
-        radix_m1   <= to_unsigned(config.radix - 1, radix_m1'length);
+        bypass     <= '1' when G_CONFIGS(G_CONFIGS'low + cfg_idx).radix < 2 else '0';
+        delay_last_r <= unsigned(C_DELAY_TBL(cfg_idx));
+        radix_m1   <= to_unsigned(G_CONFIGS(G_CONFIGS'low + cfg_idx).radix - 1, radix_m1'length);
       end if;
     end if;
   end process PROC_CONFIG_REG;
 
+  -- twiddle stride, deferred flag, exit shift and D/2 - 1 of the selected
+  -- config (quasi-static)
+  PROC_TW_STRIDE: process(i_clk)
+    variable v_sh   : natural;
+    variable v_size : natural;
+  begin
+    if rising_edge(i_clk) then
+      tw_stride  <= C_TW_STRIDE(G_CONFIGS'low + cfg_idx);
+      tw_stride2 <= 2 * C_TW_STRIDE(G_CONFIGS'low + cfg_idx);
+      tw_stride3 <= 3 * C_TW_STRIDE(G_CONFIGS'low + cfg_idx);
+      if f_cfg_nat(G_TW_DEFER, cfg_idx) = 1 then
+        tw_defer <= '1';
+      else
+        tw_defer <= '0';
+      end if;
+      v_sh := f_cfg_nat(G_SHIFTS, cfg_idx);
+      shift_code <= std_logic_vector(to_unsigned(v_sh, 2));   -- 0 = from the radix
+      v_size := G_CONFIGS(G_CONFIGS'low + cfg_idx).size;
+      if v_size >= 4 then
+        half_last_r <= to_unsigned((v_size / 4 - 1) mod 2**half_last_r'length, half_last_r'length);
+      else
+        half_last_r <= (others => '0');
+      end if;
+    end if;
+  end process PROC_TW_STRIDE;
+
   -- clamp defends against an out of range sel
   cfg_idx      <= minimum(to_integer(unsigned(config_sel)), C_NUM_CFGS - 1);
 
-  PROC_DELAY_LAST: process(i_clk)
-  begin
-    if rising_edge(i_clk) then
-      delay_last_r <= unsigned(config_delay) - 1;
-    end if;
-  end process PROC_DELAY_LAST;
+
 
   -- count stable cycles after a sel change
   PROC_CFG_SETTLE: process(i_clk)
@@ -688,12 +861,15 @@ begin
       i_clk => i_clk,
       i_reset => i_reset,
 
-      i_config_radix => std_logic_vector(to_unsigned(config.radix, clogb2(C_MAX_RADIX))),
-      i_config_delay => config_delay,
+      i_radix_m1 => radix_m1,
+      i_delay_m1 => delay_last_r,
       i_en => core_beat,
 
       o_phase => phase,
-      o_delay_cnt => delay_cnt
+      o_delay_cnt => delay_cnt,
+      o_delay_last => in_delay_last,
+      o_last => in_last,
+      o_fill_oh => fill_oh
     );
 
   -- output side counters, advance on drained results
@@ -707,12 +883,15 @@ begin
       i_clk => i_clk,
       i_reset => i_reset,
 
-      i_config_radix => out_cnt_radix,
-      i_config_delay => config_delay,
+      i_radix_m1 => unsigned(out_cnt_radix),
+      i_delay_m1 => delay_last_r,
       i_en => drain_beat,
 
       o_phase => out_phase,
-      o_delay_cnt => out_delay_cnt
+      o_delay_cnt => out_delay_cnt,
+      o_delay_last => out_delay_last,
+      o_last => out_last,
+      o_fill_oh => open
     );
 
   -- octant twiddle ROM, registered read. not needed in delay 1 stages.
@@ -721,12 +900,13 @@ begin
 
     TWIDDLE_ROM_INST: entity work.twiddle_rom
       generic map (
-        CONFIGS => G_CONFIGS,
+        CONFIGS => C_TW_CONFIGS,
         SEL_WIDTH => clogb2(C_NUM_CONFIGS),
         K_WIDTH => C_TW_K_W,
         REGISTERED => true,
         G_OUTPUT_REG => C_TW_OUT_REG,
-        G_ROM_STYLE => G_TWIDDLE_ROM_STYLE
+        G_ROM_STYLE => G_TWIDDLE_ROM_STYLE,
+        G_PRESCALED => true
       )
       port map (
         i_clk => i_clk,
@@ -756,7 +936,7 @@ begin
 
       o_input_demux_sel => input_demux_sel,
 
-      o_fifos_we => fifos_we,
+      o_fifos_we => open,
       o_radix_mask => radix_mask
     );
 

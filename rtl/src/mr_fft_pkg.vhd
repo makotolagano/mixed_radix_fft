@@ -41,6 +41,15 @@ package mr_fft_pkg is
 	constant c_fft_size_base : natural := 12;
 	constant c_max_fft_size  : natural := 3300;
 
+	-- radix-2^2 pairs on slots (0,1), (2,3), (4,5): the first stage of a pair
+	-- only multiplies by -j (no ROM, no rotator), its W factor moves into the
+	-- twiddle of the second stage. must match DEFAULT_R22 in model/mr_fft_ip.py.
+	constant c_use_r22 : boolean := true;
+	-- balanced scaling schedule (radix-3 shifts 1 or 2, radix-5 shifts 2 or 3,
+	-- cumulative gain <= 1) instead of the fixed 1/2/3. must match
+	-- DEFAULT_SCALING in model/mr_fft_ip.py.
+	constant c_balanced_scaling : boolean := true;
+
 	-- number of supported FFT lengths
 	function f_num_configs return natural;
 	-- supported FFT lengths, ascending; index = config index (i_config_sel)
@@ -60,6 +69,14 @@ package mr_fft_pkg is
 	function f_ram_style(depth : natural) return string;
 	-- (radix, size) of every config at a slot, bypassed configs get (1, 1)
 	function f_slot_configs(slot : natural) return t_config_arr;
+	-- exit shift of every config at a slot (0 for bypass)
+	function f_slot_shifts(slot : natural) return t_nat_arr;
+	-- static rotation mode of a slot: 0 normal, 1 trivial (first stage of a
+	-- radix-2^2 pair: multiply by -j only, no ROM, no rotator)
+	function f_slot_rot_mode(slot : natural) return natural;
+	-- per config at a slot: 1 when the slot is the second stage of a radix-2^2
+	-- pair (deferred twiddle from the table of size 2N), else 0
+	function f_slot_tw_defer(slot : natural) return t_nat_arr;
 
 	type t_cmplx is record
 		re : sfixed(c_fxp_int_width-1 downto -c_fxp_frac_width);
@@ -298,15 +315,93 @@ package body mr_fft_pkg is
 		return sizes;
 	end function f_fft_sizes;
 
+	-- radix per slot for size n (1 = bypass): 2s first, then 3s from the first
+	-- radix23 slot, then 5s from the first radix235 slot. with c_use_r22 an odd
+	-- number of 2s below 6 puts the single 2 on the second slot of the next
+	-- pair, so every active pair-first slot (0, 2, 4) is followed by a 2.
+	-- slot counts are fixed here (5, 3, 3): the r22 rule needs them.
+	function f_placement(n : natural) return t_nat_arr is
+		constant c_slots    : natural := 11;
+		constant first_r23  : natural := 5;
+		constant first_r235 : natural := 8;
+		variable ra  : t_nat_arr(0 to c_slots - 1) := (others => 1);
+		variable a   : natural := f_count_factor(n, 2);
+		variable pos : natural := 0;
+	begin
+		for r in 1 to a loop
+			if c_use_r22 and a < 6 and a mod 2 = 1 and r = a then
+				pos := pos + 1;   -- skip the first slot of the last pair
+			end if;
+			ra(pos) := 2;
+			pos     := pos + 1;
+		end loop;
+		if pos < first_r23 then
+			pos := first_r23;
+		end if;
+		for r in 1 to f_count_factor(n, 3) loop
+			ra(pos) := 3;
+			pos     := pos + 1;
+		end loop;
+		if pos < first_r235 then
+			pos := first_r235;
+		end if;
+		for r in 1 to f_count_factor(n, 5) loop
+			ra(pos) := 5;
+			pos     := pos + 1;
+		end loop;
+		return ra;
+	end function f_placement;
+
+	-- exit shift per slot for size n (0 = bypass), along the active radices in
+	-- chain order. balanced: smallest candidate shift that keeps the
+	-- cumulative gain prod(r) / prod(2^s) <= 1 (integer rule, same as
+	-- shift_schedule in model/mr_fft_ip.py)
+	function f_shift_placement(n : natural) return t_nat_arr is
+		constant ra     : t_nat_arr := f_placement(n);
+		variable sh     : t_nat_arr(ra'range) := (others => 0);
+		variable prod_r : natural := 1;
+		variable prod_s : natural := 1;
+		variable s      : natural;
+	begin
+		for i in ra'range loop
+			if ra(i) > 1 then
+				case ra(i) is
+					when 2      => s := 1;
+					when 3      => s := 2;
+					when others => s := 3;
+				end case;
+				if c_balanced_scaling and ra(i) /= 2 then
+					-- try the smaller candidate (radix-3: 1, radix-5: 2)
+					if prod_r * ra(i) <= prod_s * 2 ** (s - 1) then
+						s := s - 1;
+					end if;
+				end if;
+				prod_r := prod_r * ra(i);
+				prod_s := prod_s * 2 ** s;
+				sh(i)  := s;
+			end if;
+		end loop;
+		return sh;
+	end function f_shift_placement;
+
+	function f_total_shift(n : natural) return natural is
+		constant sh : t_nat_arr := f_shift_placement(n);
+		variable t  : natural := 0;
+	begin
+		for i in sh'range loop
+			t := t + sh(i);
+		end loop;
+		return t;
+	end function f_total_shift;
+
 	function f_fft_scales return t_nat_arr is
 		constant sizes : t_nat_arr := f_fft_sizes;
 		variable t     : t_nat_arr(sizes'range);
 		variable sh    : natural;
 	begin
 		for i in sizes'range loop
-			-- fixed scaling schedule: 1 bit per radix-2, 2 per radix-3, 3 per radix-5
-			sh := f_count_factor(sizes(i), 2) + 2 * f_count_factor(sizes(i), 3)
-			      + 3 * f_count_factor(sizes(i), 5);
+			-- total exit shift of the scaling schedule (fixed or balanced)
+			sh := f_total_shift(sizes(i));
 			t(i) := natural(round(2.0 ** c_scale_frac * 2.0 ** sh / real(sizes(i))));
 		end loop;
 		return t;
@@ -383,37 +478,33 @@ package body mr_fft_pkg is
 	function f_slot_configs(slot : natural) return t_config_arr is
 		constant sizes      : t_nat_arr := f_fft_sizes;
 		constant num_slots  : natural   := f_num_slots;
-		constant first_r23  : natural   := f_num_r2_slots;
-		constant first_r235 : natural   := f_num_r2_slots + f_num_r23_slots;
 		variable radix_at   : t_nat_arr(0 to num_slots - 1);
-		variable pos        : natural;
 		variable prod       : natural;
 		variable cfgs       : t_config_arr(0 to sizes'length - 1);
 	begin
 		assert slot < num_slots
 			report "f_slot_configs: slot " & integer'image(slot) & " out of range"
 			severity failure;
+		assert num_slots = 11 and f_num_r2_slots = 5 and f_num_r23_slots = 3
+			report "f_slot_configs: f_placement assumes the 5/3/3 slot layout"
+			severity failure;
 		for c in sizes'range loop
-			radix_at := (others => 1);
-			pos      := 0;
-			for r in 1 to f_count_factor(sizes(c), 2) loop
-				radix_at(pos) := 2;
-				pos           := pos + 1;
+			radix_at := f_placement(sizes(c));
+			-- capability check: 3s only in radix23/radix235 slots, 5s only in radix235
+			for s in radix_at'range loop
+				assert radix_at(s) <= get_max_radix(f_slot_capability(s))
+					report "f_slot_configs: radix too large for slot " & integer'image(s) &
+					       ", N=" & integer'image(sizes(c))
+					severity failure;
 			end loop;
-			if pos < first_r23 then
-				pos := first_r23;
+			-- radix-2^2: an active pair-first slot must be followed by a radix-2 slot
+			if c_use_r22 then
+				for s in 0 to 2 loop
+					assert radix_at(2 * s) = 1 or (radix_at(2 * s) = 2 and radix_at(2 * s + 1) = 2)
+						report "f_slot_configs: radix-2^2 pair rule broken, N=" & integer'image(sizes(c))
+						severity failure;
+				end loop;
 			end if;
-			for r in 1 to f_count_factor(sizes(c), 3) loop
-				radix_at(pos) := 3;
-				pos           := pos + 1;
-			end loop;
-			if pos < first_r235 then
-				pos := first_r235;
-			end if;
-			for r in 1 to f_count_factor(sizes(c), 5) loop
-				radix_at(pos) := 5;
-				pos           := pos + 1;
-			end loop;
 			-- sub-FFT length at this slot
 			prod := 1;
 			for s in num_slots - 1 downto slot loop
@@ -434,6 +525,42 @@ package body mr_fft_pkg is
 		end loop;
 		return cfgs;
 	end function f_slot_configs;
+
+	function f_slot_shifts(slot : natural) return t_nat_arr is
+		constant sizes : t_nat_arr := f_fft_sizes;
+		variable sh    : t_nat_arr(0 to sizes'length - 1);
+		variable all_s : t_nat_arr(0 to f_num_slots - 1);
+	begin
+		for c in sizes'range loop
+			all_s := f_shift_placement(sizes(c));
+			sh(c) := all_s(slot);
+		end loop;
+		return sh;
+	end function f_slot_shifts;
+
+	function f_slot_rot_mode(slot : natural) return natural is
+	begin
+		if c_use_r22 and slot < 6 and slot mod 2 = 0 then
+			return 1;
+		end if;
+		return 0;
+	end function f_slot_rot_mode;
+
+	function f_slot_tw_defer(slot : natural) return t_nat_arr is
+		constant sizes : t_nat_arr := f_fft_sizes;
+		variable d     : t_nat_arr(0 to sizes'length - 1) := (others => 0);
+		variable ra    : t_nat_arr(0 to f_num_slots - 1);
+	begin
+		if c_use_r22 and slot < 6 and slot mod 2 = 1 then
+			for c in sizes'range loop
+				ra := f_placement(sizes(c));
+				if ra(slot - 1) > 1 then
+					d(c) := 1;
+				end if;
+			end loop;
+		end if;
+		return d;
+	end function f_slot_tw_defer;
 
 	function "+" (left, right : t_cmplx_wide) return t_cmplx_wide is
     variable result : t_cmplx_wide;

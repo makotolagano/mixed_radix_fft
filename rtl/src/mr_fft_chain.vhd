@@ -19,8 +19,13 @@ use work.mr_fft_cfg_pkg.all;
 -- reconfigure only when drained: feed whole frames, wait for all outputs,
 -- then change i_config_sel. no reset needed.
 --
--- every stage shifts its output right by ceil(log2(radix)), so the chain
--- output is X * 2**(-total_shift). the final scaler in the top fixes the gain.
+-- every stage shifts its output right by its exit shift (f_slot_shifts: fixed
+-- ceil(log2(radix)) or the balanced schedule), so the chain output is
+-- X * 2**(-total_shift). the final scaler in the top fixes the gain.
+--
+-- with c_use_r22, slots 0, 2, 4 are radix-2^2 pair-first stages (-j only, no
+-- ROM, no rotator) and slots 1, 3, 5 take the deferred twiddle when the slot
+-- before them is active (f_slot_rot_mode, f_slot_tw_defer).
 entity mr_fft_chain is
 	generic (
 		G_PIPELINE : boolean := true
@@ -78,7 +83,10 @@ begin
 					G_CONFIGS           => C_CFGS,
 					G_PIPELINE          => G_PIPELINE,
 					G_TWIDDLE_ROM_STYLE => "block",
-					G_FIFO_RAM_STYLE    => C_FIFO_RAM_STYLE
+					G_FIFO_RAM_STYLE    => C_FIFO_RAM_STYLE,
+					G_SHIFTS            => f_slot_shifts(s),
+					G_ROT_MODE          => f_slot_rot_mode(s),
+					G_TW_DEFER          => f_slot_tw_defer(s)
 				)
 				port map (
 					i_clk    => i_clk,
@@ -100,7 +108,10 @@ begin
 					G_CONFIGS           => C_CFGS,
 					G_PIPELINE          => G_PIPELINE,
 					G_TWIDDLE_ROM_STYLE => "auto",
-					G_FIFO_RAM_STYLE    => C_FIFO_RAM_STYLE
+					G_FIFO_RAM_STYLE    => C_FIFO_RAM_STYLE,
+					G_SHIFTS            => f_slot_shifts(s),
+					G_ROT_MODE          => f_slot_rot_mode(s),
+					G_TW_DEFER          => f_slot_tw_defer(s)
 				)
 				port map (
 					i_clk    => i_clk,

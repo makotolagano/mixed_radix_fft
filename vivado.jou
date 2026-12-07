@@ -1,0 +1,28 @@
+#-----------------------------------------------------------
+# Vivado v2022.2 (64-bit)
+# SW Build 3671981 on Fri Oct 14 04:59:54 MDT 2022
+# IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+# Start of session at: Mon Dec  7 16:42:46 2026
+# Process ID: 4474
+# Current directory: /home/makotolagano/Faks/claude_ws/mixed_radix_fft
+# Command line: vivado
+# Log file: /home/makotolagano/Faks/claude_ws/mixed_radix_fft/vivado.log
+# Journal file: /home/makotolagano/Faks/claude_ws/mixed_radix_fft/vivado.jou
+# Running On: zola-pc, OS: Linux, CPU Frequency: 4774.169 MHz, CPU Physical cores: 16, Host memory: 32705 MB
+#-----------------------------------------------------------
+start_gui
+create_project mr_fft /home/makotolagano/Faks/claude_ws/mixed_radix_fft/vivado_proj -part xc7z020clg400-1
+set_property target_language VHDL [current_project]
+add_files -norecurse {/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_stage.vhd /home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_top.vhd /home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/fifo_lut.vhd /home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/twiddle_rom.vhd /home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_preadder.vhd /home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_top_wrap.vhd /home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/twiddle_pkg.vhd /home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_pkg.vhd /home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_fifo.vhd /home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_rotator.vhd /home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/fifo_fwft.vhd /home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_scaler.vhd /home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_chain.vhd /home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_control.vhd /home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_cfg_pkg.vhd /home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_phase_delay_gen.vhd}
+update_compile_order -fileset sources_1
+set_property file_type {VHDL 2008} [get_files -filter {FILE_TYPE == VHDL}]
+set_property -name {STEPS.SYNTH_DESIGN.ARGS.MORE OPTIONS} -value {-mode out_of_context} -objects [get_runs synth_1]
+launch_runs synth_1 -jobs 14
+wait_on_run synth_1
+file mkdir /home/makotolagano/Faks/claude_ws/mixed_radix_fft/vivado_proj/mr_fft.srcs/constrs_1
+file mkdir /home/makotolagano/Faks/claude_ws/mixed_radix_fft/vivado_proj/mr_fft.srcs/constrs_1/new
+close [ open /home/makotolagano/Faks/claude_ws/mixed_radix_fft/vivado_proj/mr_fft.srcs/constrs_1/new/clock_constr.xdc w ]
+add_files -fileset constrs_1 /home/makotolagano/Faks/claude_ws/mixed_radix_fft/vivado_proj/mr_fft.srcs/constrs_1/new/clock_constr.xdc
+reset_run synth_1
+launch_runs impl_1 -jobs 14
+wait_on_run impl_1

@@ -20,7 +20,13 @@ use work.mr_fft_cfg_pkg.all;
 -- AXI (shadow CONFIG_SEL + COMMIT + BUSY poll), stream the input codes with
 -- random valid/ready gaps, capture every output beat, then compare the first
 -- 2N beats against the expected codes (conservation: total outputs = total
--- inputs). Reconfiguration happens on the fly, single reset at time 0.
+-- inputs). Each config runs twice: forward, then IFFT mode (CTRL.IFFT), where
+-- swapped inputs must give swapped expected codes. Reconfiguration happens on
+-- the fly, single reset at time 0.
+--
+-- Directed tests at the end: CTRL.CANCEL of a commit that waits on a partial
+-- frame (a CTRL write without COMMIT must not cancel it), and the clamp of
+-- CONFIG_SEL values above the last config.
 --
 -- Frame markers: i_last is driven on every N-th accepted beat (junk '1'
 -- while invalid -- must be gated), o_last is checked on every N-th output
@@ -116,6 +122,14 @@ architecture sim of tb_mr_fft_top is
 			return "0x" & to_hstring(w) & " (metavalue)";
 		end if;
 		return integer'image(to_integer(signed(w)));
+	end function;
+
+	function mode_name(md : integer) return string is
+	begin
+		if md = 1 then
+			return "IFFT";
+		end if;
+		return "FFT";
 	end function;
 
 	function lcg(r : integer) return integer is
@@ -247,11 +261,15 @@ begin
 		end procedure;
 
 		-- configure + commit + poll BUSY clear
-		procedure configure(sel_v : natural) is
+		procedure configure(sel_v : natural; ifft : boolean := false) is
 			variable st : std_logic_vector(31 downto 0);
 		begin
 			axi_write(A_SEL, std_logic_vector(to_unsigned(sel_v, 32)));
-			axi_write(A_CTRL, x"00000001");
+			if ifft then
+				axi_write(A_CTRL, x"00000005");   -- COMMIT + IFFT
+			else
+				axi_write(A_CTRL, x"00000001");   -- COMMIT
+			end if;
 			loop
 				axi_read(A_STATUS, st);
 				exit when st(0) = '0';
@@ -308,14 +326,22 @@ begin
 				vec_pair(vexp_re(k), vexp_im(k));
 			end loop;
 
-			configure(sel);
+			-- md 0: forward FFT. md 1: IFFT mode (CTRL.IFFT), the swap method
+			-- means swap(input) must give swap(expected) bit for bit.
+			for md in 0 to 1 loop
+			configure(sel, md = 1);
 			axi_read(A_SIZE, rd);
 			assert to_integer(unsigned(rd)) = n
 				report "FFT_SIZE readback wrong for N=" & integer'image(n)
 				severity error;
 			pass_all := pass_all and (to_integer(unsigned(rd)) = n);
+			axi_read(A_STATUS, rd);
+			assert (rd(2) = '1') = (md = 1)
+				report "STATUS.IFFT wrong for N=" & integer'image(n) severity error;
+			pass_all := pass_all and ((rd(2) = '1') = (md = 1));
 
-			-- stream all inputs with random gaps; capture every output beat
+			-- stream all inputs with random gaps on both sides; capture every
+			-- output beat
 			in_idx    := 0;
 			cap_cnt   := 0;
 			guard     := 0;
@@ -323,12 +349,17 @@ begin
 			while cap_cnt < n_in loop
 				rnd_v := lcg(rnd_v);
 				rnd_r := lcg(rnd_r);
-				v := in_idx < n_in; --(rnd_v mod 4) /= 0 
-				out_ready <= '1';-- when (rnd_r mod 4) /= 0 else '0';
+				v := (rnd_v mod 4) /= 0 and in_idx < n_in;
+				out_ready <= '1' when (rnd_r mod 4) /= 0 else '0';
 				if v then
 					in_valid <= '1';
-					i_sample.re <= to_fx(vin_re(in_idx));
-					i_sample.im <= to_fx(vin_im(in_idx));
+					if md = 1 then
+						i_sample.re <= to_fx(vin_im(in_idx));
+						i_sample.im <= to_fx(vin_re(in_idx));
+					else
+						i_sample.re <= to_fx(vin_re(in_idx));
+						i_sample.im <= to_fx(vin_im(in_idx));
+					end if;
 					if (in_idx mod n) = n - 1 then
 						in_last <= '1';
 					else
@@ -389,16 +420,21 @@ begin
 			errs := 0;
 			msgs := 0;
 			for k in 0 to n_exp - 1 loop
-				exp_re := code_slv(vexp_re(k));
-				exp_im := code_slv(vexp_im(k));
+				if md = 1 then
+					exp_re := code_slv(vexp_im(k));
+					exp_im := code_slv(vexp_re(k));
+				else
+					exp_re := code_slv(vexp_re(k));
+					exp_im := code_slv(vexp_im(k));
+				end if;
 				if k >= cap_cnt or cap_re(k) /= exp_re or cap_im(k) /= exp_im then
 					errs := errs + 1;
 					if msgs < C_MAX_MSG then
 						report "  N=" & integer'image(n) & " out beat " &
 						       integer'image(k) & " got (" &
 						       slv_image(cap_re(k)) & "," & slv_image(cap_im(k)) &
-						       ") exp (" & integer'image(vexp_re(k)) &
-						       "," & integer'image(vexp_im(k)) & ")"
+						       ") exp (" & slv_image(exp_re) &
+						       "," & slv_image(exp_im) & ")"
 							severity error;
 						msgs := msgs + 1;
 					end if;
@@ -407,16 +443,17 @@ begin
 
 			if errs = 0 then
 				report "chain config N=" & integer'image(n) & " (sel " &
-				       integer'image(sel) & "): PASS -- " & integer'image(n_exp) &
-				       " samples match the Python golden model"
+				       integer'image(sel) & ", " & mode_name(md) & "): PASS -- " &
+				       integer'image(n_exp) & " samples match the Python golden model"
 					severity note;
 			else
 				pass_all := false;
-				report "chain config N=" & integer'image(n) & ": FAIL -- " &
-				       integer'image(errs) & "/" & integer'image(n_exp) &
+				report "chain config N=" & integer'image(n) & " (" & mode_name(md) &
+				       "): FAIL -- " & integer'image(errs) & "/" & integer'image(n_exp) &
 				       " sample mismatches"
 					severity error;
 			end if;
+			end loop;  -- md
 		end loop;
 
 		-- 3. shadow write must NOT change the active config until committed
@@ -484,6 +521,98 @@ begin
 		assert rd(3) = '0'
 			report "CTRL.CLR_FERR did not clear FRAMING_ERR" severity error;
 		pass_all := pass_all and (rd(3) = '0');
+
+		-- 5. CANCEL: a COMMIT with half a frame inside never drains. A CTRL
+		--    write without COMMIT (CLR_FERR) must not clear it, CANCEL must.
+		--    Then the frame is completed and must still match the model.
+		configure(f_find_cfg(last_n));                -- forward FFT, empty chain
+		n       := last_n;
+		in_idx  := 0;
+		cap_cnt := 0;
+		guard   := 0;
+		for phase in 0 to 1 loop
+			while (phase = 0 and in_idx < n / 2) or (phase = 1 and cap_cnt < n) loop
+				v := in_idx < n and (phase = 1 or in_idx < n / 2);
+				out_ready <= '1';
+				if v then
+					in_valid <= '1';
+					i_sample.re <= to_fx(vin_re(in_idx));
+					i_sample.im <= to_fx(vin_im(in_idx));
+					if in_idx = n - 1 then in_last <= '1'; else in_last <= '0'; end if;
+				else
+					in_valid <= '0';
+					in_last  <= '0';
+				end if;
+				wait until falling_edge(clk);
+				if out_valid = '1' and out_ready = '1' then
+					cap_re(cap_cnt) := to_slv(o_sample.re);
+					cap_im(cap_cnt) := to_slv(o_sample.im);
+					cap_cnt := cap_cnt + 1;
+				end if;
+				if v and in_ready = '1' then
+					in_idx := in_idx + 1;
+				end if;
+				guard := guard + 1;
+				assert guard < 100 * n
+					report "cancel test deadlock" severity failure;
+				wait until rising_edge(clk);
+			end loop;
+			in_valid  <= '0';
+			in_last   <= '0';
+			out_ready <= '0';
+			if phase = 0 then
+				assert cap_cnt = 0 report "cancel test: output before the frame was complete" severity error;
+				pass_all := pass_all and cap_cnt = 0;
+				axi_write(A_CTRL, x"00000001");       -- COMMIT with a partial frame
+				for i in 0 to 20 loop
+					wait until rising_edge(clk);
+				end loop;
+				axi_read(A_STATUS, rd);
+				assert rd(0) = '1' and rd(1) = '0'
+					report "cancel test: BUSY not held with a partial frame" severity error;
+				pass_all := pass_all and rd(0) = '1' and rd(1) = '0';
+				axi_write(A_CTRL, x"00000002");       -- CLR_FERR only
+				axi_read(A_STATUS, rd);
+				assert rd(0) = '1'
+					report "cancel test: a CTRL write without COMMIT cleared BUSY" severity error;
+				pass_all := pass_all and rd(0) = '1';
+				axi_write(A_CTRL, x"00000008");       -- CANCEL
+				axi_read(A_STATUS, rd);
+				assert rd(0) = '0'
+					report "cancel test: CANCEL did not clear BUSY" severity error;
+				pass_all := pass_all and rd(0) = '0';
+			end if;
+		end loop;
+		errs := 0;
+		for k in 0 to n - 1 loop
+			if cap_re(k) /= code_slv(vexp_re(k)) or cap_im(k) /= code_slv(vexp_im(k)) then
+				errs := errs + 1;
+			end if;
+		end loop;
+		axi_read(A_INFL, rd);
+		assert errs = 0 and to_integer(unsigned(rd)) = 0
+			report "cancel test: FAIL -- " & integer'image(errs) & " mismatches" severity error;
+		pass_all := pass_all and errs = 0 and to_integer(unsigned(rd)) = 0;
+		if errs = 0 then
+			report "cancel test: PASS -- frame completed after CANCEL matches the model" severity note;
+		end if;
+
+		-- 6. CONFIG_SEL above the last config is clamped (stage tables and
+		--    twiddle ROMs never see an index out of range)
+		axi_write(A_SEL, std_logic_vector(to_unsigned(200, 32)));
+		axi_read(A_SEL, rd);
+		assert to_integer(unsigned(rd)) = c_num_configs - 1
+			report "CONFIG_SEL not clamped: " & integer'image(to_integer(unsigned(rd))) severity error;
+		pass_all := pass_all and to_integer(unsigned(rd)) = c_num_configs - 1;
+		configure(63);
+		axi_read(A_SIZE, rd);
+		assert to_integer(unsigned(rd)) = c_fft_sizes(c_num_configs - 1)
+			report "FFT_SIZE wrong after a clamped CONFIG_SEL" severity error;
+		pass_all := pass_all and to_integer(unsigned(rd)) = c_fft_sizes(c_num_configs - 1);
+		axi_read(A_ACT, rd);
+		assert to_integer(unsigned(rd)) = c_num_configs - 1
+			report "CONFIG_ACTIVE wrong after a clamped CONFIG_SEL" severity error;
+		pass_all := pass_all and to_integer(unsigned(rd)) = c_num_configs - 1;
 
 		if pass_all then
 			report "TB PASS -- mr_fft_top: AXI configuration + full chain bit-exact vs the Python golden model"

@@ -1,0 +1,193 @@
+% Odbrana master rada -- kompajlirati sa: pdflatex defense_sr.tex (dva puta)
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+
+\usetheme{Madrid}
+\setbeamertemplate{navigation symbols}{} % bez navigacionih ikonica
+\setbeamertemplate{footline}[frame number] % samo broj slajda
+
+\title[FFT sa mešovitom osnovom na FPGA]{Efikasna hardverska realizacija algoritma za brzu Furijeovu transformaciju sa mešovitim radiksom}
+\author[Lazar Dobrić]{Lazar Dobrić 2024/3087\\[1ex]\small mentor: dr Vladimir Petrović, docent}
+\institute[ETF]{Univerzitet u Beogradu -- Elektrotehnički fakultet}
+\date{septembar 2026}
+
+\begin{document}
+
+\begin{frame}
+    \titlepage
+\end{frame}
+
+\begin{frame}{Sadržaj}
+    \begin{itemize}
+        \item Motivacija i zahtevi 5G NR standarda
+        \item Teorijske osnove FFT sa mešovitim radiksom
+        \item Hardverska arhitektura
+        \item Softverski model i verifikacija
+        \item Rezultati
+        \item Budući rad i zaključak
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Motivacija}
+    \begin{itemize}
+        \item OFDM je modulaciona tehnika sistema 4G LTE, 5G NR i WiFi; u njenom jezgru je DFT, koji se računa FFT algoritmom
+        \item Visoke brzine prenosa zahtevaju hardversku akceleraciju FFT
+        \item ASIC rešenja su suviše kruta za standarde koji evoluiraju $\Rightarrow$ akceleracija na FPGA
+        \item 5G NR zahteva veličine transformacije sa \emph{mešovitim radiksom}:
+        \begin{itemize}
+            \item OFDM u down/up linku: $N = 1536 = 3 \cdot 2^9$, $N = 3072 = 3 \cdot 2^{10}$ pored stepena dvojke
+            \item DFT-s-OFDM u uplinku: $M = 12 \cdot M_{RB}$, gde je $M_{RB} = 2^{\alpha_2} 3^{\alpha_3} 5^{\alpha_5}$
+        \end{itemize}
+        \item[$\Rightarrow$] 53 veličine transformacije oblika $N = 2^a \cdot 3^b \cdot 5^c$, od $12$ do $3240$
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{FFT sa mešovitim radiksom ukratko}
+    \begin{columns}
+        \column{0.55\textwidth}
+        \begin{itemize}
+            \item $N = N_1 N_2 \cdots N_k$: kaskada stepena sa radiksima $N_1$, $N_2$, \dots
+            \item primer: $N = 30 = 2 \cdot 3 \cdot 5$
+            \item izlaz DIF algoritma je u \emph{invertovanom redosledu cifara}
+        \end{itemize}
+        \column{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth,height=0.85\textheight,keepaspectratio]{figs/n3_full_graph.pdf}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Arhitektura: rekonfigurabilan SDF lanac}
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.45\textheight,keepaspectratio]{figs/sdf_reconfig_high_level.pdf}
+
+    \begin{itemize}
+        \item SDF (single-path delay feedback): jedan leptir po stepenu, jedan odbirak po taktu
+        \item 11 slotova, 3 nivoa mogućnosti (radix-2, radix-2/3, radix-2/3/5); neiskorišćeni slotovi se zaobilaze
+        \item Rekonfiguracija podešava: radiks stepena, dubine FIFO-a, koeficijent skaliranja, \dots
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Struktura stepena}
+    \centering
+    \includegraphics[width=\textwidth,height=0.55\textheight,keepaspectratio]{figs/sdf_reconf_radix235_stage.pdf}
+
+    \begin{itemize}
+        \item FIFO baferi kašnjenja poravnavaju grane leptira; FIFO baferi rezultata kompenzuju kašnjenje preadder-a
+        \item Skid FIFO i brojač kredita: nema kombinacione ready/valid putanje između stepena
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Preadder: jeftina množenja koeficijentima}
+    \begin{columns}
+        \column{0.55\textwidth}
+        \begin{itemize}
+            \item Svaki koeficijent DFT sa 3, odnosno 5 tačaka je čisto realan ili često imaginaran
+            \item Kompleksan broj $\times$ realan koeficijent: 2 realna množenja umesto 4
+            \item Radix-2/3/5 preadder: 8 DSP blokova ($k_6/k_2$ dele množač)
+            \item Zaokruživanje na izlazu leptira
+        \end{itemize}
+        \column{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figs/reconf235_bu_zola.pdf}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Jedinica za twiddle faktore}
+    \centering
+    \includegraphics[width=\textwidth,height=0.5\textheight,keepaspectratio]{figs/twiddle_factor_unit.pdf}
+
+    \begin{itemize}
+        \item Samo prvi oktant jediničnog kruga se čuva u ROM-u (block RAM)
+        \item Eksponent $k = p \cdot n$ iz akumulatora -- bez množača
+        \item Rekonstrukcija: konjugacija i $j^m$ -- samo multiplekseri
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Skaliranje i formati brojeva}
+    \begin{itemize}
+        \item Fiksna šema skaliranja: svaki stepen deli sa $2^s$, $s = \lceil \log_2 r \rceil$ -- obično pomeranje
+        \item Završni skaler koriguje preostalo pojačanje $c = 2^S / N = (4/3)^{n_3} (8/5)^{n_5}$
+        \item Formati izabrani prema primitivima FPGA:
+        \begin{itemize}
+            \item podaci s2.16 (18 b): jedna reč 36~Kb block RAM-a, B port DSP48E1
+            \item preadder s5.18 (23 b): A port DSP48E1, egzaktno stablo sabirača
+            \item proizvodi s6.22, konstanta skaliranja na izlazu s4.21
+        \end{itemize}
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Softverski model i verifikacija}
+    \begin{itemize}
+        \item Bit egzaktan referentni model u Python-u (floating-point + fixed-point, klasa po RTL entitetu)
+        \item Generiše pobude i očekivane odzive kao celobrojne kodove
+        \item GHDL testbenčevi: FIFO, preadder, twiddle ROM, stepen, najviši nivo
+        \item Isti test ponovljen na ploči (PYNQ): bit egzaktan za sve konfiguracije
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Implementacija na PYNQ-Z2 ploči}
+    \centering
+    \includegraphics[trim=101 45 98 41,clip,angle=-90,totalheight=0.76\textheight]{figs/my_block_diagram.pdf}
+
+    Zynq-7000 XC7Z020; konfiguracija preko AXI4-Lite, strimovanje preko AXI DMA
+\end{frame}
+
+\begin{frame}{Rezultati}
+    \begin{columns}
+        \column{0.5\textwidth}
+        \begin{itemize}
+            \item $f_{max} = 131.6$~MHz (7.6~ns, WNS $+0.043$~ns)
+            \item Protok: 1 odbirak po taktu u svakoj konfiguraciji
+            \item Bit egzaktan sa modelom i u simulaciji i na ploči
+        \end{itemize}
+        \column{0.5\textwidth}
+        \centering
+        \begin{tabular}{l r r}
+            resurs & iskorišćeno & iskorišćenost \\
+            \hline
+            Slice LUTs & 17538 & 33\% \\
+            Slice registers & 12780 & 12\% \\
+            Block RAM (36 Kb) & 34 & 24\% \\
+            DSP48E1 & 72 & 33\% \\
+        \end{tabular}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Izmereni kvantizacioni šum (model = hardver)}
+    \centering
+    \includegraphics[height=0.68\textheight]{figs/sqnr_rounding_sweep.pdf}
+
+    SQNR od $77$~dB ($N=12$) do $43$~dB ($N=2916$); $\approx 4$~dB po udvajanju $N$
+\end{frame}
+
+\begin{frame}{Budući rad}
+    \begin{itemize}
+        \item Smanjenje memorije za twiddle faktore: grupisanje veličina po deljivosti
+        \begin{itemize}
+            \item 53 tabele $\rightarrow$ 14 tabela u prvom slotu; $-44\%$ reči ukupno
+        \end{itemize}
+        \item Hardverska inverzija cifara: ping-pong baferi + LUT permutacije generisane po konfiguraciji
+        \begin{itemize}
+            \item košta oko 9 block RAM-ova -- u ovom radu ostavljeno softveru
+        \end{itemize}
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Zaključak}
+    \begin{itemize}
+        \item FFT jezgro sa mešovitim radiksom, rekonfigurabilno u radu: svih 53 veličina 5G NR, jedan datapath
+        \item Jedan odbirak po taktu na 131.6 MHz na Zynq-7000
+        \item Odluke u projektovanju vođene primitivima FPGA (block RAM, DSP48E1, \dots)
+        \item Bit egzaktan Python model korišćen za izbor formata, evaluaciju SQNR i verifikaciju
+    \end{itemize}
+\end{frame}
+
+\begin{frame}
+    \centering
+    \Huge Hvala!\\[2ex]
+    \Large Pitanja?
+\end{frame}
+
+\end{document}

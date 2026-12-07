@@ -30,7 +30,9 @@ begin
   dut : entity work.mr_fft_stage
     -- pin the twiddle table into block RAM, "auto" placement is not stable
     generic map (G_CAPABILITY => f_slot_capability(C_SLOT), G_CONFIGS => f_slot_configs(C_SLOT),
-                 G_TWIDDLE_ROM_STYLE => "block")
+                 G_TWIDDLE_ROM_STYLE => "block",
+                 G_SHIFTS => f_slot_shifts(C_SLOT), G_ROT_MODE => f_slot_rot_mode(C_SLOT),
+                 G_TW_DEFER => f_slot_tw_defer(C_SLOT))
     port map (
       i_clk => i_clk, i_reset => i_reset,
       i_config_sel => i_config_sel,

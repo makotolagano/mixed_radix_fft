@@ -177,7 +177,8 @@ def generate_signal(kind, n):
         # with N so the twiddle walk is generic (a k sharing a factor with N
         # exercises only degenerate exponent subsets in some stages) -- the
         # IEEE-1241-style "relatively prime number of cycles" rule.
-        # 0.9 amplitude ~ -1 dBFS, honoring the chain input contract.
+        # magnitude sqrt(2): each component peaks at about 1.41, above the
+        # 0.9 input contract (kept so the stored SQNR results stay comparable).
         k = max(1, n // 7)
         while math.gcd(k, n) != 1:
             k += 1
@@ -203,6 +204,15 @@ def generate_signal(kind, n):
         i_idx = np.random.randint(0, 4, size=n)
         q_idx = np.random.randint(0, 4, size=n)
         return const_points[i_idx] + 1j * const_points[q_idx]
+    if kind == 'noise':
+        # Complex white Gaussian noise -- the textbook fixed-point FFT SQNR
+        # stimulus (Oppenheim/Weinstein): i.i.d. samples, uncorrelated
+        # rounding errors in every butterfly. RMS per component sigma =
+        # 0.9 / 4 so the +/-4-sigma peaks sit at ~0.9 FS (input contract);
+        # rare outliers are clipped there instead of wrapping the s18/16 input.
+        sigma = 0.9 / 4.0
+        sig = sigma * (np.random.randn(n) + 1j * np.random.randn(n))
+        return np.clip(sig.real, -0.9, 0.9) + 1j * np.clip(sig.imag, -0.9, 0.9)
     raise ValueError(f'Unsupported signal kind: {kind}')
 
 
@@ -438,7 +448,7 @@ def parse_args():
     )
     parser.add_argument(
         '--signal',
-        choices=['single_tone', 'ramp', 'sine', 'multitone', 'qam16'],
+        choices=['single_tone', 'ramp', 'sine', 'multitone', 'qam16', 'noise'],
         default='qam16',
         help='Input signal used for FFT test.',
     )

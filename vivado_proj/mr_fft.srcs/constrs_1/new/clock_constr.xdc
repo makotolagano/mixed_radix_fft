@@ -1,0 +1,1 @@
+create_clock -name sys_clk -period 7.600 -waveform {0.000 3.80} [get_ports i_clk]

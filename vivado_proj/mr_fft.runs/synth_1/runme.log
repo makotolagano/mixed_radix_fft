@@ -1,0 +1,1353 @@
+
+*** Running vivado
+    with args -log mr_fft_top_wrap.vds -m64 -product Vivado -mode batch -messageDb vivado.pb -notrace -source mr_fft_top_wrap.tcl
+
+
+****** Vivado v2022.2 (64-bit)
+  **** SW Build 3671981 on Fri Oct 14 04:59:54 MDT 2022
+  **** IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+source mr_fft_top_wrap.tcl -notrace
+Command: read_checkpoint -auto_incremental -incremental /home/makotolagano/Faks/claude_ws/mixed_radix_fft/vivado_proj/mr_fft.srcs/utils_1/imports/synth_1/mr_fft_top_wrap.dcp
+INFO: [Vivado 12-5825] Read reference checkpoint from /home/makotolagano/Faks/claude_ws/mixed_radix_fft/vivado_proj/mr_fft.srcs/utils_1/imports/synth_1/mr_fft_top_wrap.dcp for incremental synthesis
+INFO: [Vivado 12-7989] Please ensure there are no constraint changes
+Command: synth_design -top mr_fft_top_wrap -part xc7z020clg400-1 -mode out_of_context
+Starting synth_design
+Attempting to get a license for feature 'Synthesis' and/or device 'xc7z020'
+INFO: [Common 17-349] Got license for feature 'Synthesis' and/or device 'xc7z020'
+INFO: [Device 21-403] Loading part xc7z020clg400-1
+INFO: [Designutils 20-5440] No compile time benefit to using incremental synthesis; A full resynthesis will be run
+INFO: [Designutils 20-4379] Flow is switching to default flow due to incremental criteria not met. If you would like to alter this behaviour and have the flow terminate instead, please set the following parameter config_implementation {autoIncr.Synth.RejectBehavior Terminate}
+INFO: [Synth 8-7079] Multithreading enabled for synth_design using a maximum of 4 processes.
+INFO: [Synth 8-7078] Launching helper process for spawning children vivado processes
+INFO: [Synth 8-7075] Helper process launched with PID 5986
+INFO: [Synth 8-11241] undeclared symbol 'REGCCE', assumed default net type 'wire' [/home/makotolagano/Tools/Xilinx/Vivado/2022.2/data/verilog/src/unimacro/BRAM_SINGLE_MACRO.v:2170]
+---------------------------------------------------------------------------------
+Starting RTL Elaboration : Time (s): cpu = 00:00:02 ; elapsed = 00:00:02 . Memory (MB): peak = 1968.109 ; gain = 373.738 ; free physical = 12610 ; free virtual = 24415
+Synthesis current peak Physical Memory [PSS] (MB): peak = 1403.324; parent = 1193.689; children = 209.635
+Synthesis current peak Virtual Memory [VSS] (MB): peak = 2935.676; parent = 1968.113; children = 967.562
+---------------------------------------------------------------------------------
+WARNING: [Synth 8-3848] Net o_X2[re] in module/entity mr_fft_preadder does not have driver. [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_preadder.vhd:38]
+WARNING: [Synth 8-3848] Net o_X2[im] in module/entity mr_fft_preadder does not have driver. [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_preadder.vhd:38]
+WARNING: [Synth 8-3848] Net o_X3[re] in module/entity mr_fft_preadder does not have driver. [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_preadder.vhd:39]
+WARNING: [Synth 8-3848] Net o_X3[im] in module/entity mr_fft_preadder does not have driver. [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_preadder.vhd:39]
+WARNING: [Synth 8-3848] Net o_X4[re] in module/entity mr_fft_preadder does not have driver. [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_preadder.vhd:40]
+WARNING: [Synth 8-3848] Net o_X4[im] in module/entity mr_fft_preadder does not have driver. [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_preadder.vhd:40]
+WARNING: [Synth 8-3848] Net o_config_s1 in module/entity mr_fft_control does not have driver. [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_control.vhd:28]
+WARNING: [Synth 8-6014] Unused sequential element tw_stride_reg was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_stage.vhd:814]
+WARNING: [Synth 8-6014] Unused sequential element tw_stride2_reg was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_stage.vhd:815]
+WARNING: [Synth 8-6014] Unused sequential element tw_stride3_reg was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_stage.vhd:816]
+WARNING: [Synth 8-6014] Unused sequential element tw_defer_reg was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_stage.vhd:820]
+WARNING: [Synth 8-6014] Unused sequential element params_reg_g.st_p_reg was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/twiddle_rom.vhd:133]
+WARNING: [Synth 8-3936] Found unconnected internal register 'params_reg_g.bn4_p_reg' and it is trimmed from '16' to '13' bits. [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/twiddle_rom.vhd:138]
+WARNING: [Synth 8-6014] Unused sequential element half_last_r_reg was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_stage.vhd:826]
+WARNING: [Synth 8-6014] Unused sequential element tw_defer_reg was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_stage.vhd:577]
+WARNING: [Synth 8-6014] Unused sequential element tw_stride_reg was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_stage.vhd:814]
+WARNING: [Synth 8-6014] Unused sequential element tw_stride2_reg was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_stage.vhd:815]
+WARNING: [Synth 8-6014] Unused sequential element tw_stride3_reg was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_stage.vhd:816]
+WARNING: [Synth 8-6014] Unused sequential element tw_defer_reg was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_stage.vhd:820]
+WARNING: [Synth 8-6014] Unused sequential element params_reg_g.st_p_reg was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/twiddle_rom.vhd:133]
+WARNING: [Synth 8-3936] Found unconnected internal register 'params_reg_g.bn4_p_reg' and it is trimmed from '15' to '11' bits. [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/twiddle_rom.vhd:138]
+WARNING: [Synth 8-6014] Unused sequential element half_last_r_reg was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_stage.vhd:826]
+WARNING: [Synth 8-6014] Unused sequential element tw_stride_reg was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_stage.vhd:814]
+WARNING: [Synth 8-6014] Unused sequential element tw_stride2_reg was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_stage.vhd:815]
+WARNING: [Synth 8-6014] Unused sequential element tw_stride3_reg was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_stage.vhd:816]
+WARNING: [Synth 8-6014] Unused sequential element tw_defer_reg was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_stage.vhd:820]
+WARNING: [Synth 8-6014] Unused sequential element GEN_23_PIPE.t0_r_reg[5][re] was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_preadder.vhd:558]
+WARNING: [Synth 8-6014] Unused sequential element GEN_23_PIPE.t0_r_reg[5][im] was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_preadder.vhd:558]
+WARNING: [Synth 8-6014] Unused sequential element GEN_23_PIPE.t0_r_reg[4][re] was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_preadder.vhd:558]
+WARNING: [Synth 8-6014] Unused sequential element GEN_23_PIPE.t0_r_reg[4][im] was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_preadder.vhd:558]
+WARNING: [Synth 8-6014] Unused sequential element GEN_23_PIPE.t0_r_reg[3][re] was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_preadder.vhd:558]
+WARNING: [Synth 8-6014] Unused sequential element GEN_23_PIPE.t0_r_reg[3][im] was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_preadder.vhd:558]
+WARNING: [Synth 8-6014] Unused sequential element GEN_23_PIPE.t0_r_reg[2][re] was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_preadder.vhd:558]
+WARNING: [Synth 8-6014] Unused sequential element GEN_23_PIPE.t0_r_reg[2][im] was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_preadder.vhd:558]
+WARNING: [Synth 8-6014] Unused sequential element GEN_23_PIPE.t2_r_reg[5][re] was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_preadder.vhd:608]
+WARNING: [Synth 8-6014] Unused sequential element GEN_23_PIPE.t2_r_reg[5][im] was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_preadder.vhd:608]
+WARNING: [Synth 8-6014] Unused sequential element GEN_23_PIPE.t2_r_reg[4][re] was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_preadder.vhd:608]
+WARNING: [Synth 8-6014] Unused sequential element GEN_23_PIPE.t2_r_reg[4][im] was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_preadder.vhd:608]
+WARNING: [Synth 8-3848] Net o_X3[re] in module/entity mr_fft_preadder__parameterized0 does not have driver. [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_preadder.vhd:39]
+WARNING: [Synth 8-3848] Net o_X3[im] in module/entity mr_fft_preadder__parameterized0 does not have driver. [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_preadder.vhd:39]
+WARNING: [Synth 8-3848] Net o_X4[re] in module/entity mr_fft_preadder__parameterized0 does not have driver. [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_preadder.vhd:40]
+WARNING: [Synth 8-3848] Net o_X4[im] in module/entity mr_fft_preadder__parameterized0 does not have driver. [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_preadder.vhd:40]
+WARNING: [Synth 8-6014] Unused sequential element params_reg_g.st_p_reg was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/twiddle_rom.vhd:133]
+WARNING: [Synth 8-3936] Found unconnected internal register 'params_reg_g.bn4_p_reg' and it is trimmed from '16' to '11' bits. [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/twiddle_rom.vhd:138]
+WARNING: [Synth 8-3848] Net o_config_s1 in module/entity mr_fft_control__parameterized0 does not have driver. [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_control.vhd:28]
+WARNING: [Synth 8-6014] Unused sequential element tw_stride3_reg was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_stage.vhd:816]
+WARNING: [Synth 8-6014] Unused sequential element half_last_r_reg was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_stage.vhd:826]
+WARNING: [Synth 8-6014] Unused sequential element params_reg_g.st_p_reg was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/twiddle_rom.vhd:133]
+WARNING: [Synth 8-3936] Found unconnected internal register 'params_reg_g.bn4_p_reg' and it is trimmed from '14' to '9' bits. [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/twiddle_rom.vhd:138]
+WARNING: [Synth 8-6014] Unused sequential element tw_stride3_reg was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_stage.vhd:816]
+WARNING: [Synth 8-6014] Unused sequential element half_last_r_reg was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_stage.vhd:826]
+WARNING: [Synth 8-3936] Found unconnected internal register 'tw_stride2_reg' and it is trimmed from '11' to '10' bits. [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_stage.vhd:451]
+WARNING: [Synth 8-6014] Unused sequential element params_reg_g.st_p_reg was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/twiddle_rom.vhd:133]
+WARNING: [Synth 8-3936] Found unconnected internal register 'params_reg_g.bn4_p_reg' and it is trimmed from '13' to '7' bits. [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/twiddle_rom.vhd:138]
+WARNING: [Synth 8-6014] Unused sequential element tw_stride3_reg was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_stage.vhd:816]
+WARNING: [Synth 8-6014] Unused sequential element half_last_r_reg was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_stage.vhd:826]
+WARNING: [Synth 8-6014] Unused sequential element GEN_235_PIPE.t1_r_reg[5][re] was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_preadder.vhd:400]
+WARNING: [Synth 8-6014] Unused sequential element GEN_235_PIPE.t1_r_reg[5][im] was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_preadder.vhd:400]
+WARNING: [Synth 8-6014] Unused sequential element GEN_235_PIPE.t1_r_reg[2][re] was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_preadder.vhd:400]
+WARNING: [Synth 8-6014] Unused sequential element GEN_235_PIPE.t1_r_reg[2][im] was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_preadder.vhd:400]
+WARNING: [Synth 8-6014] Unused sequential element params_reg_g.st_p_reg was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/twiddle_rom.vhd:133]
+WARNING: [Synth 8-3936] Found unconnected internal register 'params_reg_g.bn4_p_reg' and it is trimmed from '13' to '7' bits. [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/twiddle_rom.vhd:138]
+WARNING: [Synth 8-6014] Unused sequential element tw_stride3_reg was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_stage.vhd:816]
+WARNING: [Synth 8-6014] Unused sequential element half_last_r_reg was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_stage.vhd:826]
+WARNING: [Synth 8-3936] Found unconnected internal register 'tw_stride2_reg' and it is trimmed from '10' to '9' bits. [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_stage.vhd:451]
+WARNING: [Synth 8-6014] Unused sequential element params_reg_g.st_p_reg was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/twiddle_rom.vhd:133]
+WARNING: [Synth 8-3936] Found unconnected internal register 'params_reg_g.bn4_p_reg' and it is trimmed from '11' to '5' bits. [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/twiddle_rom.vhd:138]
+WARNING: [Synth 8-6014] Unused sequential element tw_stride3_reg was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_stage.vhd:816]
+WARNING: [Synth 8-6014] Unused sequential element half_last_r_reg was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_stage.vhd:826]
+WARNING: [Synth 8-3936] Found unconnected internal register 'tw_stride2_reg' and it is trimmed from '8' to '7' bits. [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_stage.vhd:451]
+WARNING: [Synth 8-4767] Trying to implement RAM 'fifo_mem_reg' in registers. Block RAM or DRAM implementation is not possible; see log for reasons.
+Reason is one or more of the following :
+	1: Only 1 word in RAM 
+RAM "fifo_mem_reg" dissolved into registers
+WARNING: [Synth 8-6014] Unused sequential element tw_stride_reg was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_stage.vhd:814]
+WARNING: [Synth 8-6014] Unused sequential element tw_stride2_reg was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_stage.vhd:815]
+WARNING: [Synth 8-6014] Unused sequential element tw_stride3_reg was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_stage.vhd:816]
+WARNING: [Synth 8-6014] Unused sequential element tw_defer_reg was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_stage.vhd:820]
+WARNING: [Synth 8-6014] Unused sequential element half_last_r_reg was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_stage.vhd:826]
+WARNING: [Synth 8-6014] Unused sequential element config_reg[size] was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_stage.vhd:793]
+WARNING: [Synth 8-6014] Unused sequential element wready_reg was removed.  [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_top.vhd:318]
+WARNING: [Synth 8-7129] Port i_reset in module mr_fft_control__parameterized1 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][30] in module mr_fft_control__parameterized1 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][29] in module mr_fft_control__parameterized1 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][28] in module mr_fft_control__parameterized1 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][27] in module mr_fft_control__parameterized1 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][26] in module mr_fft_control__parameterized1 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][25] in module mr_fft_control__parameterized1 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][24] in module mr_fft_control__parameterized1 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][23] in module mr_fft_control__parameterized1 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][22] in module mr_fft_control__parameterized1 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][21] in module mr_fft_control__parameterized1 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][20] in module mr_fft_control__parameterized1 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][19] in module mr_fft_control__parameterized1 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][18] in module mr_fft_control__parameterized1 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][17] in module mr_fft_control__parameterized1 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][16] in module mr_fft_control__parameterized1 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][15] in module mr_fft_control__parameterized1 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][14] in module mr_fft_control__parameterized1 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][13] in module mr_fft_control__parameterized1 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][12] in module mr_fft_control__parameterized1 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][11] in module mr_fft_control__parameterized1 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][10] in module mr_fft_control__parameterized1 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][9] in module mr_fft_control__parameterized1 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][8] in module mr_fft_control__parameterized1 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][7] in module mr_fft_control__parameterized1 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][6] in module mr_fft_control__parameterized1 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][5] in module mr_fft_control__parameterized1 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][4] in module mr_fft_control__parameterized1 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][3] in module mr_fft_control__parameterized1 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][2] in module mr_fft_control__parameterized1 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][1] in module mr_fft_control__parameterized1 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][0] in module mr_fft_control__parameterized1 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port o_config_s1 in module mr_fft_control__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_reset in module mr_fft_control__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][30] in module mr_fft_control__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][29] in module mr_fft_control__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][28] in module mr_fft_control__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][27] in module mr_fft_control__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][26] in module mr_fft_control__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][25] in module mr_fft_control__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][24] in module mr_fft_control__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][23] in module mr_fft_control__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][22] in module mr_fft_control__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][21] in module mr_fft_control__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][20] in module mr_fft_control__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][19] in module mr_fft_control__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][18] in module mr_fft_control__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][17] in module mr_fft_control__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][16] in module mr_fft_control__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][15] in module mr_fft_control__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][14] in module mr_fft_control__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][13] in module mr_fft_control__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][12] in module mr_fft_control__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][11] in module mr_fft_control__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][10] in module mr_fft_control__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][9] in module mr_fft_control__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][8] in module mr_fft_control__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][7] in module mr_fft_control__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][6] in module mr_fft_control__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][5] in module mr_fft_control__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][4] in module mr_fft_control__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][3] in module mr_fft_control__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][2] in module mr_fft_control__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][1] in module mr_fft_control__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port i_config[size][0] in module mr_fft_control__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port o_X3[re][1] in module mr_fft_preadder__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port o_X3[re][0] in module mr_fft_preadder__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port o_X3[re][-1] in module mr_fft_preadder__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port o_X3[re][-2] in module mr_fft_preadder__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port o_X3[re][-3] in module mr_fft_preadder__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port o_X3[re][-4] in module mr_fft_preadder__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port o_X3[re][-5] in module mr_fft_preadder__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port o_X3[re][-6] in module mr_fft_preadder__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port o_X3[re][-7] in module mr_fft_preadder__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port o_X3[re][-8] in module mr_fft_preadder__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port o_X3[re][-9] in module mr_fft_preadder__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port o_X3[re][-10] in module mr_fft_preadder__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port o_X3[re][-11] in module mr_fft_preadder__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port o_X3[re][-12] in module mr_fft_preadder__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port o_X3[re][-13] in module mr_fft_preadder__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port o_X3[re][-14] in module mr_fft_preadder__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port o_X3[re][-15] in module mr_fft_preadder__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port o_X3[re][-16] in module mr_fft_preadder__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port o_X3[im][1] in module mr_fft_preadder__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port o_X3[im][0] in module mr_fft_preadder__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port o_X3[im][-1] in module mr_fft_preadder__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port o_X3[im][-2] in module mr_fft_preadder__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port o_X3[im][-3] in module mr_fft_preadder__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port o_X3[im][-4] in module mr_fft_preadder__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port o_X3[im][-5] in module mr_fft_preadder__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port o_X3[im][-6] in module mr_fft_preadder__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port o_X3[im][-7] in module mr_fft_preadder__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port o_X3[im][-8] in module mr_fft_preadder__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port o_X3[im][-9] in module mr_fft_preadder__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port o_X3[im][-10] in module mr_fft_preadder__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port o_X3[im][-11] in module mr_fft_preadder__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port o_X3[im][-12] in module mr_fft_preadder__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port o_X3[im][-13] in module mr_fft_preadder__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port o_X3[im][-14] in module mr_fft_preadder__parameterized0 is either unconnected or has no load
+WARNING: [Synth 8-7129] Port o_X3[im][-15] in module mr_fft_preadder__parameterized0 is either unconnected or has no load
+INFO: [Common 17-14] Message 'Synth 8-7129' appears 100 times and further instances of the messages will be disabled. Use the Tcl command set_msg_config to change the current settings.
+---------------------------------------------------------------------------------
+Finished RTL Elaboration : Time (s): cpu = 00:00:13 ; elapsed = 00:00:29 . Memory (MB): peak = 2171.461 ; gain = 577.090 ; free physical = 7879 ; free virtual = 19571
+Synthesis current peak Physical Memory [PSS] (MB): peak = 5533.075; parent = 1378.770; children = 4432.148
+Synthesis current peak Virtual Memory [VSS] (MB): peak = 11062.852; parent = 2171.465; children = 8891.387
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Handling Custom Attributes
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:14 ; elapsed = 00:00:30 . Memory (MB): peak = 2180.367 ; gain = 585.996 ; free physical = 7913 ; free virtual = 19605
+Synthesis current peak Physical Memory [PSS] (MB): peak = 5534.274; parent = 1378.770; children = 4432.148
+Synthesis current peak Virtual Memory [VSS] (MB): peak = 11071.758; parent = 2180.371; children = 8891.387
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 1 : Time (s): cpu = 00:00:14 ; elapsed = 00:00:30 . Memory (MB): peak = 2180.367 ; gain = 585.996 ; free physical = 7913 ; free virtual = 19605
+Synthesis current peak Physical Memory [PSS] (MB): peak = 5534.274; parent = 1378.770; children = 4432.148
+Synthesis current peak Virtual Memory [VSS] (MB): peak = 11071.758; parent = 2180.371; children = 8891.387
+---------------------------------------------------------------------------------
+Netlist sorting complete. Time (s): cpu = 00:00:00.1 ; elapsed = 00:00:00.1 . Memory (MB): peak = 2180.367 ; gain = 0.000 ; free physical = 7916 ; free virtual = 19608
+INFO: [Project 1-570] Preparing netlist for logic optimization
+
+Processing XDC Constraints
+Initializing timing engine
+Parsing XDC File [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/vivado_proj/mr_fft.srcs/constrs_1/new/clock_constr.xdc]
+Finished Parsing XDC File [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/vivado_proj/mr_fft.srcs/constrs_1/new/clock_constr.xdc]
+Completed Processing XDC Constraints
+
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2338.117 ; gain = 0.000 ; free physical = 7894 ; free virtual = 19586
+INFO: [Project 1-111] Unisim Transformation Summary:
+No Unisim elements were transformed.
+
+Constraint Validation Runtime : Time (s): cpu = 00:00:00.2 ; elapsed = 00:00:00.08 . Memory (MB): peak = 2338.117 ; gain = 0.000 ; free physical = 7893 ; free virtual = 19586
+INFO: [Designutils 20-5440] No compile time benefit to using incremental synthesis; A full resynthesis will be run
+INFO: [Designutils 20-4379] Flow is switching to default flow due to incremental criteria not met. If you would like to alter this behaviour and have the flow terminate instead, please set the following parameter config_implementation {autoIncr.Synth.RejectBehavior Terminate}
+INFO: [Synth 8-11241] undeclared symbol 'REGCCE', assumed default net type 'wire' [/home/makotolagano/Tools/Xilinx/Vivado/2022.2/data/verilog/src/unimacro/BRAM_SINGLE_MACRO.v:2170]
+---------------------------------------------------------------------------------
+Finished Constraint Validation : Time (s): cpu = 00:00:18 ; elapsed = 00:00:34 . Memory (MB): peak = 2338.117 ; gain = 743.746 ; free physical = 8038 ; free virtual = 19731
+Synthesis current peak Physical Memory [PSS] (MB): peak = 5546.446; parent = 1378.770; children = 4432.148
+Synthesis current peak Virtual Memory [VSS] (MB): peak = 11197.492; parent = 2306.105; children = 8891.387
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Loading Part and Timing Information
+---------------------------------------------------------------------------------
+Loading part: xc7z020clg400-1
+---------------------------------------------------------------------------------
+Finished Loading Part and Timing Information : Time (s): cpu = 00:00:18 ; elapsed = 00:00:34 . Memory (MB): peak = 2338.117 ; gain = 743.746 ; free physical = 8038 ; free virtual = 19731
+Synthesis current peak Physical Memory [PSS] (MB): peak = 5546.446; parent = 1378.770; children = 4432.148
+Synthesis current peak Virtual Memory [VSS] (MB): peak = 11197.492; parent = 2306.105; children = 8891.387
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Applying 'set_property' XDC Constraints
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished applying 'set_property' XDC Constraints : Time (s): cpu = 00:00:18 ; elapsed = 00:00:34 . Memory (MB): peak = 2338.117 ; gain = 743.746 ; free physical = 8038 ; free virtual = 19731
+Synthesis current peak Physical Memory [PSS] (MB): peak = 5546.446; parent = 1378.770; children = 4432.148
+Synthesis current peak Virtual Memory [VSS] (MB): peak = 11197.492; parent = 2306.105; children = 8891.387
+---------------------------------------------------------------------------------
+WARNING: [Synth 8-3936] Found unconnected internal register 'GEN_PIPE.im_p_reg' and it is trimmed from '39' to '34' bits. [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_rotator.vhd:108]
+WARNING: [Synth 8-3936] Found unconnected internal register 'GEN_PIPE.k2m_reg' and it is trimmed from '37' to '34' bits. [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_rotator.vhd:104]
+WARNING: [Synth 8-3936] Found unconnected internal register 'GEN_PIPE.re_p_reg' and it is trimmed from '39' to '34' bits. [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_rotator.vhd:107]
+WARNING: [Synth 8-3936] Found unconnected internal register 'GEN_PIPE.k1p_reg' and it is trimmed from '38' to '34' bits. [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_rotator.vhd:103]
+WARNING: [Synth 8-3936] Found unconnected internal register 'GEN_PIPE.k1m_reg' and it is trimmed from '37' to '34' bits. [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_rotator.vhd:98]
+WARNING: [Synth 8-3936] Found unconnected internal register 'GEN_PIPE.k3m_reg' and it is trimmed from '37' to '34' bits. [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_rotator.vhd:105]
+WARNING: [Synth 8-3936] Found unconnected internal register 'GEN_23_PIPE.r1_r_reg[re]' and it is trimmed from '42' to '40' bits. [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_preadder.vhd:584]
+WARNING: [Synth 8-3936] Found unconnected internal register 'GEN_23_PIPE.r1_r_reg[im]' and it is trimmed from '42' to '40' bits. [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_preadder.vhd:584]
+WARNING: [Synth 8-3936] Found unconnected internal register 'GEN_235_PIPE.r2_r_reg[im]' and it is trimmed from '42' to '40' bits. [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_preadder.vhd:441]
+WARNING: [Synth 8-3936] Found unconnected internal register 'GEN_235_PIPE.r4_r_reg[im]' and it is trimmed from '42' to '40' bits. [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_preadder.vhd:445]
+WARNING: [Synth 8-3936] Found unconnected internal register 'GEN_235_PIPE.r1_r_reg[re]' and it is trimmed from '42' to '40' bits. [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_preadder.vhd:439]
+WARNING: [Synth 8-3936] Found unconnected internal register 'GEN_235_PIPE.r2_r_reg[re]' and it is trimmed from '42' to '40' bits. [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_preadder.vhd:441]
+WARNING: [Synth 8-3936] Found unconnected internal register 'GEN_235_PIPE.r4_r_reg[re]' and it is trimmed from '42' to '40' bits. [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_preadder.vhd:445]
+WARNING: [Synth 8-3936] Found unconnected internal register 'GEN_235_PIPE.r1_r_reg[im]' and it is trimmed from '42' to '40' bits. [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_preadder.vhd:439]
+WARNING: [Synth 8-3936] Found unconnected internal register 'GEN_235_PIPE.r3_r_reg[im]' and it is trimmed from '42' to '40' bits. [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_preadder.vhd:443]
+WARNING: [Synth 8-3936] Found unconnected internal register 'GEN_235_PIPE.r3_r_reg[re]' and it is trimmed from '42' to '40' bits. [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_preadder.vhd:443]
+WARNING: [Synth 8-3936] Found unconnected internal register 'p_im_r_reg' and it is trimmed from '43' to '39' bits. [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_scaler.vhd:90]
+WARNING: [Synth 8-3936] Found unconnected internal register 'p_re_r_reg' and it is trimmed from '43' to '39' bits. [/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_scaler.vhd:88]
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 2 : Time (s): cpu = 00:00:20 ; elapsed = 00:00:36 . Memory (MB): peak = 2338.117 ; gain = 743.746 ; free physical = 8047 ; free virtual = 19742
+Synthesis current peak Physical Memory [PSS] (MB): peak = 5571.363; parent = 1378.770; children = 4432.148
+Synthesis current peak Virtual Memory [VSS] (MB): peak = 11197.492; parent = 2306.105; children = 8891.387
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start RTL Component Statistics 
+---------------------------------------------------------------------------------
+Detailed RTL Component Info : 
++---Adders : 
+	   2 Input   31 Bit       Adders := 3     
+	   2 Input   29 Bit       Adders := 12    
+	   3 Input   29 Bit       Adders := 12    
+	   3 Input   28 Bit       Adders := 15    
+	   2 Input   28 Bit       Adders := 24    
+	   2 Input   23 Bit       Adders := 54    
+	   3 Input   23 Bit       Adders := 46    
+	   4 Input   23 Bit       Adders := 10    
+	   2 Input   19 Bit       Adders := 14    
+	   2 Input   18 Bit       Adders := 3     
+	   2 Input   13 Bit       Adders := 2     
+	   3 Input   13 Bit       Adders := 1     
+	   2 Input   11 Bit       Adders := 9     
+	   3 Input   11 Bit       Adders := 2     
+	   2 Input   10 Bit       Adders := 6     
+	   2 Input    9 Bit       Adders := 13    
+	   3 Input    9 Bit       Adders := 1     
+	   2 Input    8 Bit       Adders := 18    
+	   2 Input    7 Bit       Adders := 32    
+	   3 Input    7 Bit       Adders := 2     
+	   2 Input    6 Bit       Adders := 7     
+	   2 Input    5 Bit       Adders := 56    
+	   3 Input    5 Bit       Adders := 1     
+	   2 Input    4 Bit       Adders := 79    
+	   2 Input    3 Bit       Adders := 58    
+	   2 Input    2 Bit       Adders := 13    
+	   2 Input    1 Bit       Adders := 20    
++---Registers : 
+	               40 Bit    Registers := 18    
+	               36 Bit    Registers := 68    
+	               35 Bit    Registers := 3     
+	               34 Bit    Registers := 6     
+	               33 Bit    Registers := 1     
+	               32 Bit    Registers := 1     
+	               31 Bit    Registers := 21    
+	               28 Bit    Registers := 60    
+	               25 Bit    Registers := 1     
+	               23 Bit    Registers := 96    
+	               18 Bit    Registers := 147   
+	               15 Bit    Registers := 6     
+	               14 Bit    Registers := 2     
+	               13 Bit    Registers := 5     
+	               12 Bit    Registers := 12    
+	               11 Bit    Registers := 18    
+	               10 Bit    Registers := 16    
+	                9 Bit    Registers := 30    
+	                8 Bit    Registers := 19    
+	                7 Bit    Registers := 29    
+	                6 Bit    Registers := 22    
+	                5 Bit    Registers := 30    
+	                4 Bit    Registers := 43    
+	                3 Bit    Registers := 36    
+	                2 Bit    Registers := 60    
+	                1 Bit    Registers := 300   
++---RAMs : 
+	              56K Bit	(1620 X 36 bit)          RAMs := 1     
+	              28K Bit	(810 X 36 bit)          RAMs := 1     
+	              14K Bit	(405 X 36 bit)          RAMs := 1     
+	              13K Bit	(384 X 36 bit)          RAMs := 1     
+	               8K Bit	(243 X 36 bit)          RAMs := 2     
+	               8K Bit	(248 X 36 bit)          RAMs := 3     
++---ROMs : 
+	                    ROMs := 10    
++---Muxes : 
+	   2 Input   36 Bit        Muxes := 59    
+	   2 Input   32 Bit        Muxes := 1     
+	   2 Input   29 Bit        Muxes := 24    
+	   2 Input   28 Bit        Muxes := 6     
+	   3 Input   25 Bit        Muxes := 1     
+	   2 Input   24 Bit        Muxes := 136   
+	   2 Input   23 Bit        Muxes := 6     
+	   4 Input   23 Bit        Muxes := 6     
+	   2 Input   18 Bit        Muxes := 155   
+	   4 Input   18 Bit        Muxes := 14    
+	   3 Input   18 Bit        Muxes := 6     
+	   2 Input   13 Bit        Muxes := 2     
+	   2 Input   12 Bit        Muxes := 5     
+	   2 Input   11 Bit        Muxes := 9     
+	  53 Input   11 Bit        Muxes := 2     
+	  53 Input   10 Bit        Muxes := 3     
+	   2 Input   10 Bit        Muxes := 2     
+	  53 Input    9 Bit        Muxes := 5     
+	   2 Input    9 Bit        Muxes := 15    
+	   7 Input    9 Bit        Muxes := 1     
+	   2 Input    8 Bit        Muxes := 11    
+	  53 Input    8 Bit        Muxes := 2     
+	   8 Input    8 Bit        Muxes := 1     
+	   2 Input    7 Bit        Muxes := 29    
+	  53 Input    7 Bit        Muxes := 8     
+	   2 Input    6 Bit        Muxes := 34    
+	   2 Input    5 Bit        Muxes := 96    
+	  53 Input    5 Bit        Muxes := 4     
+	   2 Input    4 Bit        Muxes := 99    
+	   4 Input    4 Bit        Muxes := 3     
+	  53 Input    3 Bit        Muxes := 5     
+	   2 Input    3 Bit        Muxes := 110   
+	   4 Input    2 Bit        Muxes := 14    
+	   2 Input    2 Bit        Muxes := 108   
+	  53 Input    2 Bit        Muxes := 6     
+	   2 Input    1 Bit        Muxes := 310   
+	  53 Input    1 Bit        Muxes := 2     
+	   4 Input    1 Bit        Muxes := 5     
+---------------------------------------------------------------------------------
+Finished RTL Component Statistics 
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Part Resource Summary
+---------------------------------------------------------------------------------
+Part Resources:
+DSPs: 220 (col length:60)
+BRAMs: 280 (col length: RAMB18 60 RAMB36 30)
+---------------------------------------------------------------------------------
+Finished Part Resource Summary
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Cross Boundary and Area Optimization
+---------------------------------------------------------------------------------
+WARNING: [Synth 8-7080] Parallel synthesis criteria is not met
+DSP Report: Generating DSP GEN_23_PIPE.r1_r_reg[im], operation Mode is: C+A*(B:0x3224c).
+DSP Report: register GEN_23_PIPE.r1_r_reg[im] is absorbed into DSP GEN_23_PIPE.r1_r_reg[im].
+DSP Report: operator arg is absorbed into DSP GEN_23_PIPE.r1_r_reg[im].
+DSP Report: operator arg is absorbed into DSP GEN_23_PIPE.r1_r_reg[im].
+DSP Report: Generating DSP GEN_23_PIPE.r1_r_reg[re], operation Mode is: C+A*(B:0x3224c).
+DSP Report: register GEN_23_PIPE.r1_r_reg[re] is absorbed into DSP GEN_23_PIPE.r1_r_reg[re].
+DSP Report: operator arg is absorbed into DSP GEN_23_PIPE.r1_r_reg[re].
+DSP Report: operator arg is absorbed into DSP GEN_23_PIPE.r1_r_reg[re].
+DSP Report: Generating DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg, operation Mode is: (C:0x8000)+((D'+A'')*B'')'.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.b1_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.c1_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.c2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.rot_word_d_reg[6][re] is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.a1_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1m_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.ab2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: Generating DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg, operation Mode is: (PCIN-((D'+A'')*B'')')'.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.d1_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.d2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.b2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.b3_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.c2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k3m_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.cpd3_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: Generating DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg, operation Mode is: (C+((D'-A'')*B'')')'.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.d2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.c1_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.c2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.a2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.a3_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k2m_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.dmc3_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: Generating DSP GEN_23_PIPE.r1_r_reg[im], operation Mode is: C+A*(B:0x3224c).
+DSP Report: register GEN_23_PIPE.r1_r_reg[im] is absorbed into DSP GEN_23_PIPE.r1_r_reg[im].
+DSP Report: operator arg is absorbed into DSP GEN_23_PIPE.r1_r_reg[im].
+DSP Report: operator arg is absorbed into DSP GEN_23_PIPE.r1_r_reg[im].
+DSP Report: Generating DSP GEN_23_PIPE.r1_r_reg[re], operation Mode is: C+A*(B:0x3224c).
+DSP Report: register GEN_23_PIPE.r1_r_reg[re] is absorbed into DSP GEN_23_PIPE.r1_r_reg[re].
+DSP Report: operator arg is absorbed into DSP GEN_23_PIPE.r1_r_reg[re].
+DSP Report: operator arg is absorbed into DSP GEN_23_PIPE.r1_r_reg[re].
+DSP Report: Generating DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg, operation Mode is: (C:0x8000)+((D'+A'')*B'')'.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.b1_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.c1_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.c2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.rot_word_d_reg[6][re] is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.a1_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1m_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.ab2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: Generating DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg, operation Mode is: (PCIN-((D'+A'')*B'')')'.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.d1_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.d2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.b2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.b3_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.c2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k3m_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.cpd3_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: Generating DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg, operation Mode is: (C+((D'-A'')*B'')')'.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.d2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.c1_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.c2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.a2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.a3_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k2m_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.dmc3_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: Generating DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg, operation Mode is: (C:0x8000)+((D'+A'')*B'')'.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.b1_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.c1_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.c2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.rot_word_d_reg[6][re] is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.a1_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1m_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.ab2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: Generating DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg, operation Mode is: (PCIN-((D'+A'')*B'')')'.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.d1_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.d2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.b2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.b3_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.c2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k3m_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.cpd3_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: Generating DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg, operation Mode is: (C+((D'-A'')*B'')')'.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.d2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.c1_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.c2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.a2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.a3_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k2m_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.dmc3_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: Generating DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg, operation Mode is: (C:0x8000)+((D'+A'')*B'')'.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.b1_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.c1_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.c2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.rot_word_d_reg[6][re] is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.a1_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1m_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.ab2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: Generating DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg, operation Mode is: (PCIN-((D'+A'')*B'')')'.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.d1_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.d2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.b2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.b3_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.c2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k3m_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.cpd3_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: Generating DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg, operation Mode is: (C+((D'-A'')*B'')')'.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.d2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.c1_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.c2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.a2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.a3_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k2m_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.dmc3_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: Generating DSP GEN_23_PIPE.r1_r_reg[im], operation Mode is: C+A*(B:0x3224c).
+DSP Report: register GEN_23_PIPE.r1_r_reg[im] is absorbed into DSP GEN_23_PIPE.r1_r_reg[im].
+DSP Report: operator arg is absorbed into DSP GEN_23_PIPE.r1_r_reg[im].
+DSP Report: operator arg is absorbed into DSP GEN_23_PIPE.r1_r_reg[im].
+DSP Report: Generating DSP GEN_23_PIPE.r1_r_reg[re], operation Mode is: C+A*(B:0x3224c).
+DSP Report: register GEN_23_PIPE.r1_r_reg[re] is absorbed into DSP GEN_23_PIPE.r1_r_reg[re].
+DSP Report: operator arg is absorbed into DSP GEN_23_PIPE.r1_r_reg[re].
+DSP Report: operator arg is absorbed into DSP GEN_23_PIPE.r1_r_reg[re].
+DSP Report: Generating DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg, operation Mode is: (C:0x8000)+((D'+A'')*B'')'.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.b1_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.c1_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.c2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.rot_word_d_reg[6][re] is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.a1_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1m_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.ab2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: Generating DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg, operation Mode is: (PCIN-((D'+A'')*B'')')'.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.d1_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.d2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.b2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.b3_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.c2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k3m_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.cpd3_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: Generating DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg, operation Mode is: (C+((D'-A'')*B'')')'.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.d2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.c1_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.c2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.a2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.a3_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k2m_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.dmc3_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: Generating DSP GEN_235_PIPE.r1_r_reg[re], operation Mode is: (C+A*B)'.
+DSP Report: register GEN_235_PIPE.r1_r_reg[re] is absorbed into DSP GEN_235_PIPE.r1_r_reg[re].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r1_r_reg[re].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r1_r_reg[re].
+DSP Report: Generating DSP GEN_235_PIPE.r1_r_reg[im], operation Mode is: (C+A*B)'.
+DSP Report: register GEN_235_PIPE.r1_r_reg[im] is absorbed into DSP GEN_235_PIPE.r1_r_reg[im].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r1_r_reg[im].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r1_r_reg[im].
+DSP Report: Generating DSP GEN_235_PIPE.r4_r_reg[re], operation Mode is: (C:0x800)-A*(B:0x36987).
+DSP Report: register GEN_235_PIPE.r4_r_reg[re] is absorbed into DSP GEN_235_PIPE.r4_r_reg[re].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r4_r_reg[re].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r4_r_reg[re].
+DSP Report: Generating DSP GEN_235_PIPE.r2_r_reg[re], operation Mode is: (C:0x800)-A2*(B:0x3a301).
+DSP Report: register GEN_235_PIPE.t1_r_reg[3][im] is absorbed into DSP GEN_235_PIPE.r2_r_reg[re].
+DSP Report: register GEN_235_PIPE.r2_r_reg[re] is absorbed into DSP GEN_235_PIPE.r2_r_reg[re].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r2_r_reg[re].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r2_r_reg[re].
+DSP Report: Generating DSP GEN_235_PIPE.r4_r_reg[im], operation Mode is: C+A*(B:0x36987).
+DSP Report: register GEN_235_PIPE.r4_r_reg[im] is absorbed into DSP GEN_235_PIPE.r4_r_reg[im].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r4_r_reg[im].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r4_r_reg[im].
+DSP Report: Generating DSP GEN_235_PIPE.r2_r_reg[im], operation Mode is: C+A2*(B:0x3a301).
+DSP Report: register GEN_235_PIPE.t1_r_reg[3][re] is absorbed into DSP GEN_235_PIPE.r2_r_reg[im].
+DSP Report: register GEN_235_PIPE.r2_r_reg[im] is absorbed into DSP GEN_235_PIPE.r2_r_reg[im].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r2_r_reg[im].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r2_r_reg[im].
+DSP Report: Generating DSP GEN_235_PIPE.r3_r_reg[re], operation Mode is: (C:0x800)-A2*(B:0x189f2).
+DSP Report: register GEN_235_PIPE.t1_r_reg[4][im] is absorbed into DSP GEN_235_PIPE.r3_r_reg[re].
+DSP Report: register GEN_235_PIPE.r3_r_reg[re] is absorbed into DSP GEN_235_PIPE.r3_r_reg[re].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r3_r_reg[re].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r3_r_reg[re].
+DSP Report: Generating DSP GEN_235_PIPE.r3_r_reg[im], operation Mode is: C+A2*(B:0x189f2).
+DSP Report: register GEN_235_PIPE.t1_r_reg[4][re] is absorbed into DSP GEN_235_PIPE.r3_r_reg[im].
+DSP Report: register GEN_235_PIPE.r3_r_reg[im] is absorbed into DSP GEN_235_PIPE.r3_r_reg[im].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r3_r_reg[im].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r3_r_reg[im].
+DSP Report: Generating DSP GEN_235_PIPE.r1_r_reg[re], operation Mode is: (C+A*B)'.
+DSP Report: register GEN_235_PIPE.r1_r_reg[re] is absorbed into DSP GEN_235_PIPE.r1_r_reg[re].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r1_r_reg[re].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r1_r_reg[re].
+DSP Report: Generating DSP GEN_235_PIPE.r1_r_reg[im], operation Mode is: (C+A*B)'.
+DSP Report: register GEN_235_PIPE.r1_r_reg[im] is absorbed into DSP GEN_235_PIPE.r1_r_reg[im].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r1_r_reg[im].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r1_r_reg[im].
+DSP Report: Generating DSP GEN_235_PIPE.r4_r_reg[re], operation Mode is: (C:0x800)-A*(B:0x36987).
+DSP Report: register GEN_235_PIPE.r4_r_reg[re] is absorbed into DSP GEN_235_PIPE.r4_r_reg[re].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r4_r_reg[re].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r4_r_reg[re].
+DSP Report: Generating DSP GEN_235_PIPE.r2_r_reg[re], operation Mode is: (C:0x800)-A2*(B:0x3a301).
+DSP Report: register GEN_235_PIPE.t1_r_reg[3][im] is absorbed into DSP GEN_235_PIPE.r2_r_reg[re].
+DSP Report: register GEN_235_PIPE.r2_r_reg[re] is absorbed into DSP GEN_235_PIPE.r2_r_reg[re].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r2_r_reg[re].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r2_r_reg[re].
+DSP Report: Generating DSP GEN_235_PIPE.r4_r_reg[im], operation Mode is: C+A*(B:0x36987).
+DSP Report: register GEN_235_PIPE.r4_r_reg[im] is absorbed into DSP GEN_235_PIPE.r4_r_reg[im].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r4_r_reg[im].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r4_r_reg[im].
+DSP Report: Generating DSP GEN_235_PIPE.r2_r_reg[im], operation Mode is: C+A2*(B:0x3a301).
+DSP Report: register GEN_235_PIPE.t1_r_reg[3][re] is absorbed into DSP GEN_235_PIPE.r2_r_reg[im].
+DSP Report: register GEN_235_PIPE.r2_r_reg[im] is absorbed into DSP GEN_235_PIPE.r2_r_reg[im].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r2_r_reg[im].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r2_r_reg[im].
+DSP Report: Generating DSP GEN_235_PIPE.r3_r_reg[re], operation Mode is: (C:0x800)-A2*(B:0x189f2).
+DSP Report: register GEN_235_PIPE.t1_r_reg[4][im] is absorbed into DSP GEN_235_PIPE.r3_r_reg[re].
+DSP Report: register GEN_235_PIPE.r3_r_reg[re] is absorbed into DSP GEN_235_PIPE.r3_r_reg[re].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r3_r_reg[re].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r3_r_reg[re].
+DSP Report: Generating DSP GEN_235_PIPE.r3_r_reg[im], operation Mode is: C+A2*(B:0x189f2).
+DSP Report: register GEN_235_PIPE.t1_r_reg[4][re] is absorbed into DSP GEN_235_PIPE.r3_r_reg[im].
+DSP Report: register GEN_235_PIPE.r3_r_reg[im] is absorbed into DSP GEN_235_PIPE.r3_r_reg[im].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r3_r_reg[im].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r3_r_reg[im].
+DSP Report: Generating DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg, operation Mode is: (C:0x8000)+((D'+A'')*B'')'.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.b1_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.c1_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.c2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.rot_word_d_reg[5][re] is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.a1_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1m_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.ab2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: Generating DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg, operation Mode is: (PCIN-((D'+A'')*B'')')'.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.d1_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.d2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.b2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.b3_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.c2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k3m_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.cpd3_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: Generating DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg, operation Mode is: (C+((D'-A'')*B'')')'.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.d2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.c1_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.c2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.a2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.a3_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k2m_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.dmc3_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: Generating DSP GEN_235_PIPE.r1_r_reg[re], operation Mode is: (C+A*B)'.
+DSP Report: register GEN_235_PIPE.r1_r_reg[re] is absorbed into DSP GEN_235_PIPE.r1_r_reg[re].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r1_r_reg[re].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r1_r_reg[re].
+DSP Report: Generating DSP GEN_235_PIPE.r1_r_reg[im], operation Mode is: (C+A*B)'.
+DSP Report: register GEN_235_PIPE.r1_r_reg[im] is absorbed into DSP GEN_235_PIPE.r1_r_reg[im].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r1_r_reg[im].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r1_r_reg[im].
+DSP Report: Generating DSP GEN_235_PIPE.r4_r_reg[re], operation Mode is: (C:0x800)-A*(B:0x36987).
+DSP Report: register GEN_235_PIPE.r4_r_reg[re] is absorbed into DSP GEN_235_PIPE.r4_r_reg[re].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r4_r_reg[re].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r4_r_reg[re].
+DSP Report: Generating DSP GEN_235_PIPE.r2_r_reg[re], operation Mode is: (C:0x800)-A2*(B:0x3a301).
+DSP Report: register GEN_235_PIPE.t1_r_reg[3][im] is absorbed into DSP GEN_235_PIPE.r2_r_reg[re].
+DSP Report: register GEN_235_PIPE.r2_r_reg[re] is absorbed into DSP GEN_235_PIPE.r2_r_reg[re].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r2_r_reg[re].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r2_r_reg[re].
+DSP Report: Generating DSP GEN_235_PIPE.r4_r_reg[im], operation Mode is: C+A*(B:0x36987).
+DSP Report: register GEN_235_PIPE.r4_r_reg[im] is absorbed into DSP GEN_235_PIPE.r4_r_reg[im].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r4_r_reg[im].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r4_r_reg[im].
+DSP Report: Generating DSP GEN_235_PIPE.r2_r_reg[im], operation Mode is: C+A2*(B:0x3a301).
+DSP Report: register GEN_235_PIPE.t1_r_reg[3][re] is absorbed into DSP GEN_235_PIPE.r2_r_reg[im].
+DSP Report: register GEN_235_PIPE.r2_r_reg[im] is absorbed into DSP GEN_235_PIPE.r2_r_reg[im].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r2_r_reg[im].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r2_r_reg[im].
+DSP Report: Generating DSP GEN_235_PIPE.r3_r_reg[re], operation Mode is: (C:0x800)-A2*(B:0x189f2).
+DSP Report: register GEN_235_PIPE.t1_r_reg[4][im] is absorbed into DSP GEN_235_PIPE.r3_r_reg[re].
+DSP Report: register GEN_235_PIPE.r3_r_reg[re] is absorbed into DSP GEN_235_PIPE.r3_r_reg[re].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r3_r_reg[re].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r3_r_reg[re].
+DSP Report: Generating DSP GEN_235_PIPE.r3_r_reg[im], operation Mode is: C+A2*(B:0x189f2).
+DSP Report: register GEN_235_PIPE.t1_r_reg[4][re] is absorbed into DSP GEN_235_PIPE.r3_r_reg[im].
+DSP Report: register GEN_235_PIPE.r3_r_reg[im] is absorbed into DSP GEN_235_PIPE.r3_r_reg[im].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r3_r_reg[im].
+DSP Report: operator arg is absorbed into DSP GEN_235_PIPE.r3_r_reg[im].
+DSP Report: Generating DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg, operation Mode is: (C:0x8000)+((D'+A'')*B'')'.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.b1_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.c1_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.c2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.rot_word_d_reg[5][re] is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.a1_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1m_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.ab2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k1p_reg.
+DSP Report: Generating DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg, operation Mode is: (PCIN-((D'+A'')*B'')')'.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.d1_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.d2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.b2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.b3_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.c2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k3m_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.cpd3_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.re_p_reg.
+DSP Report: Generating DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg, operation Mode is: (C+((D'-A'')*B'')')'.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.d2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.c1_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.c2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.a2_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.a3_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.k2m_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: register GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.dmc3_reg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: operator GEN_ROT_MULT.ROTATOR_INST/arg is absorbed into DSP GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.im_p_reg.
+DSP Report: Generating DSP SCALER_INST/p_im_r_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register SCALER_INST/a_r_reg[im] is absorbed into DSP SCALER_INST/p_im_r_reg.
+DSP Report: register SCALER_INST/p_im_r_reg is absorbed into DSP SCALER_INST/p_im_r_reg.
+DSP Report: operator SCALER_INST/arg is absorbed into DSP SCALER_INST/p_im_r_reg.
+DSP Report: operator SCALER_INST/arg is absorbed into DSP SCALER_INST/p_im_r_reg.
+DSP Report: Generating DSP SCALER_INST/p_re_r_reg, operation Mode is: (C+A*B2)'.
+DSP Report: register SCALER_INST/a_r_reg[re] is absorbed into DSP SCALER_INST/p_re_r_reg.
+DSP Report: register SCALER_INST/p_re_r_reg is absorbed into DSP SCALER_INST/p_re_r_reg.
+DSP Report: operator SCALER_INST/arg is absorbed into DSP SCALER_INST/p_re_r_reg.
+DSP Report: operator SCALER_INST/arg is absorbed into DSP SCALER_INST/p_re_r_reg.
+WARNING: [Synth 8-3917] design mr_fft_top_wrap has port s_axi_bresp[1] driven by constant 0
+WARNING: [Synth 8-3917] design mr_fft_top_wrap has port s_axi_bresp[0] driven by constant 0
+WARNING: [Synth 8-3917] design mr_fft_top_wrap has port s_axi_rresp[1] driven by constant 0
+WARNING: [Synth 8-3917] design mr_fft_top_wrap has port s_axi_rresp[0] driven by constant 0
+WARNING: [Synth 8-3917] design mr_fft_top_wrap has port o_sample[63] driven by constant 0
+WARNING: [Synth 8-3917] design mr_fft_top_wrap has port o_sample[62] driven by constant 0
+WARNING: [Synth 8-3917] design mr_fft_top_wrap has port o_sample[61] driven by constant 0
+WARNING: [Synth 8-3917] design mr_fft_top_wrap has port o_sample[60] driven by constant 0
+WARNING: [Synth 8-3917] design mr_fft_top_wrap has port o_sample[59] driven by constant 0
+WARNING: [Synth 8-3917] design mr_fft_top_wrap has port o_sample[58] driven by constant 0
+WARNING: [Synth 8-3917] design mr_fft_top_wrap has port o_sample[57] driven by constant 0
+WARNING: [Synth 8-3917] design mr_fft_top_wrap has port o_sample[56] driven by constant 0
+WARNING: [Synth 8-3917] design mr_fft_top_wrap has port o_sample[55] driven by constant 0
+WARNING: [Synth 8-3917] design mr_fft_top_wrap has port o_sample[54] driven by constant 0
+WARNING: [Synth 8-3917] design mr_fft_top_wrap has port o_sample[53] driven by constant 0
+WARNING: [Synth 8-3917] design mr_fft_top_wrap has port o_sample[52] driven by constant 0
+WARNING: [Synth 8-3917] design mr_fft_top_wrap has port o_sample[51] driven by constant 0
+WARNING: [Synth 8-3917] design mr_fft_top_wrap has port o_sample[50] driven by constant 0
+WARNING: [Synth 8-3917] design mr_fft_top_wrap has port o_sample[49] driven by constant 0
+WARNING: [Synth 8-3917] design mr_fft_top_wrap has port o_sample[48] driven by constant 0
+WARNING: [Synth 8-3917] design mr_fft_top_wrap has port o_sample[47] driven by constant 0
+WARNING: [Synth 8-3917] design mr_fft_top_wrap has port o_sample[46] driven by constant 0
+WARNING: [Synth 8-3917] design mr_fft_top_wrap has port o_sample[45] driven by constant 0
+WARNING: [Synth 8-3917] design mr_fft_top_wrap has port o_sample[44] driven by constant 0
+WARNING: [Synth 8-3917] design mr_fft_top_wrap has port o_sample[43] driven by constant 0
+WARNING: [Synth 8-3917] design mr_fft_top_wrap has port o_sample[42] driven by constant 0
+WARNING: [Synth 8-3917] design mr_fft_top_wrap has port o_sample[41] driven by constant 0
+WARNING: [Synth 8-3917] design mr_fft_top_wrap has port o_sample[40] driven by constant 0
+WARNING: [Synth 8-3917] design mr_fft_top_wrap has port o_sample[39] driven by constant 0
+WARNING: [Synth 8-3917] design mr_fft_top_wrap has port o_sample[38] driven by constant 0
+WARNING: [Synth 8-3917] design mr_fft_top_wrap has port o_sample[37] driven by constant 0
+WARNING: [Synth 8-3917] design mr_fft_top_wrap has port o_sample[36] driven by constant 0
+---------------------------------------------------------------------------------
+Finished Cross Boundary and Area Optimization : Time (s): cpu = 00:00:42 ; elapsed = 00:00:59 . Memory (MB): peak = 2338.117 ; gain = 743.746 ; free physical = 8049 ; free virtual = 19772
+Synthesis current peak Physical Memory [PSS] (MB): peak = 5692.118; parent = 1378.770; children = 4432.148
+Synthesis current peak Virtual Memory [VSS] (MB): peak = 11197.492; parent = 2306.105; children = 8891.387
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+
+ROM: Preliminary Mapping Report
++----------------+----------------------------------------------------------------+---------------+----------------+
+|Module Name     | RTL Object                                                     | Depth x Width | Implemented As | 
++----------------+----------------------------------------------------------------+---------------+----------------+
+|mr_fft_stage    | C_DELAY_TBL[0]                                                 | 64x11         | LUT            | 
+|mr_fft_stage    | G_CONFIGS[0][size]                                             | 64x11         | LUT            | 
+|twiddle_rom     | C_VV[0]                                                        | 64x11         | LUT            | 
+|twiddle_rom     | C_BASE[0]                                                      | 64x12         | LUT            | 
+|mr_fft_stage    | C_DELAY_TBL[0]                                                 | 64x10         | LUT            | 
+|mr_fft_stage    | G_CONFIGS[0][size]                                             | 64x11         | LUT            | 
+|mr_fft_stage    | G_CONFIGS[0][radix]                                            | 64x2          | LUT            | 
+|mr_fft_stage    | C_DELAY_TBL[0]                                                 | 64x9          | LUT            | 
+|mr_fft_stage    | arr[0]                                                         | 64x1          | LUT            | 
+|mr_fft_stage    | G_CONFIGS[0][radix]                                            | 64x2          | LUT            | 
+|mr_fft_stage    | C_DELAY_TBL[0]                                                 | 64x9          | LUT            | 
+|mr_fft_stage    | arr[0]                                                         | 64x1          | LUT            | 
+|mr_fft_stage    | arr[0]                                                         | 64x1          | LUT            | 
+|mr_fft_stage    | G_CONFIGS[0][size]                                             | 64x10         | LUT            | 
+|twiddle_rom     | C_VV[0]                                                        | 64x11         | LUT            | 
+|twiddle_rom     | C_BASE[0]                                                      | 64x11         | LUT            | 
+|mr_fft_stage    | C_DELAY_TBL[0]                                                 | 64x8          | LUT            | 
+|mr_fft_stage    | G_CONFIGS[0][size]                                             | 64x10         | LUT            | 
+|mr_fft_stage    | arr[0]                                                         | 64x2          | LUT            | 
+|mr_fft_stage    | G_CONFIGS[0][size]                                             | 64x8          | LUT            | 
+|mr_fft_stage    | G_CONFIGS[0][radix]                                            | 64x2          | LUT            | 
+|mr_fft_stage    | arr[0]                                                         | 64x2          | LUT            | 
+|mr_fft_stage    | G_CONFIGS[0][radix]                                            | 64x3          | LUT            | 
+|mr_fft_stage    | arr[0]                                                         | 64x2          | LUT            | 
+|mr_fft_top      | c_fft_sizes[0]                                                 | 64x11         | LUT            | 
+|mr_fft_top      | c_fft_scales[0]                                                | 64x22         | LUT            | 
+|mr_fft_stage    | G_CONFIGS[0][size]                                             | 64x8          | LUT            | 
+|twiddle_rom     | C_VV[0]                                                        | 64x11         | LUT            | 
+|twiddle_rom     | C_BASE[0]                                                      | 64x11         | LUT            | 
+|mr_fft_stage    | C_DELAY_TBL[0]                                                 | 64x8          | LUT            | 
+|mr_fft_stage    | G_CONFIGS[0][size]                                             | 64x10         | LUT            | 
+|mr_fft_stage    | arr[0]                                                         | 64x2          | LUT            | 
+|mr_fft_stage    | G_CONFIGS[0][radix]                                            | 64x2          | LUT            | 
+|mr_fft_stage    | C_DELAY_TBL[0]                                                 | 64x9          | LUT            | 
+|mr_fft_stage    | arr[0]                                                         | 64x1          | LUT            | 
+|mr_fft_stage    | arr[0]                                                         | 64x1          | LUT            | 
+|mr_fft_stage    | G_CONFIGS[0][size]                                             | 64x10         | LUT            | 
+|twiddle_rom     | C_VV[0]                                                        | 64x11         | LUT            | 
+|twiddle_rom     | C_BASE[0]                                                      | 64x12         | LUT            | 
+|mr_fft_stage    | C_DELAY_TBL[0]                                                 | 64x10         | LUT            | 
+|mr_fft_stage    | G_CONFIGS[0][size]                                             | 64x11         | LUT            | 
+|mr_fft_stage    | G_CONFIGS[0][radix]                                            | 64x2          | LUT            | 
+|mr_fft_stage    | arr[0]                                                         | 64x2          | LUT            | 
+|mr_fft_top_wrap | GEN_SLOTS[2].GEN_STAGE_BRAM_ROM.STAGE_INST/G_CONFIGS[0][radix] | 64x2          | LUT            | 
+|mr_fft_top_wrap | GEN_SLOTS[2].GEN_STAGE_BRAM_ROM.STAGE_INST/C_DELAY_TBL[0]      | 64x9          | LUT            | 
+|mr_fft_top_wrap | GEN_SLOTS[2].GEN_STAGE_BRAM_ROM.STAGE_INST/arr[0]              | 64x1          | LUT            | 
+|twiddle_rom     | single_g.read_reg_g.rom_q_reg                                  | 32x34         | Block RAM      | 
+|twiddle_rom     | addr_reg_g.addr_r_reg_rep                                      | 128x34        | Block RAM      | 
+|mr_fft_stage    | G_CONFIGS[0][radix]                                            | 64x3          | LUT            | 
+|mr_fft_stage    | arr[0]                                                         | 64x2          | LUT            | 
+|mr_fft_top_wrap | GEN_SLOTS[0].GEN_STAGE_BRAM_ROM.STAGE_INST/C_DELAY_TBL[0]      | 64x11         | LUT            | 
+|mr_fft_top_wrap | GEN_SLOTS[0].GEN_STAGE_BRAM_ROM.STAGE_INST/G_CONFIGS[0][size]  | 64x11         | LUT            | 
+|mr_fft_top_wrap | c_fft_sizes[0]                                                 | 64x11         | LUT            | 
+|mr_fft_top_wrap | c_fft_scales[0]                                                | 64x22         | LUT            | 
++----------------+----------------------------------------------------------------+---------------+----------------+
+
+
+Block RAM: Preliminary Mapping Report (see note below)
++-----------------------------------------------------------+----------------------------------------------------------------------------------------------------+------------------------+---+---+------------------------+---+---+------------------+--------+--------+
+|Module Name                                                | RTL Object                                                                                         | PORT A (Depth x Width) | W | R | PORT B (Depth x Width) | W | R | Ports driving FF | RAMB18 | RAMB36 | 
++-----------------------------------------------------------+----------------------------------------------------------------------------------------------------+------------------------+---+---+------------------------+---+---+------------------+--------+--------+
+|CHAIN_INSTi_0/\GEN_SLOTS[5].GEN_STAGE_BRAM_ROM.STAGE_INST  | GEN_FIFOS[0].FIFO_INST/GEN_BLOCK.FIFO_INST/fifo_mem_reg                                            | 243 x 36(READ_FIRST)   | W |   | 243 x 36(WRITE_FIRST)  |   | R | Port A and B     | 1      | 0      | 
+|CHAIN_INSTi_0/\GEN_SLOTS[5].GEN_STAGE_BRAM_ROM.STAGE_INST  | GEN_FIFOS[1].FIFO_INST/GEN_BLOCK.FIFO_INST/fifo_mem_reg                                            | 243 x 36(READ_FIRST)   | W |   | 243 x 36(WRITE_FIRST)  |   | R | Port A and B     | 1      | 0      | 
+|CHAIN_INSTi_0/\GEN_SLOTS[5].GEN_STAGE_BRAM_ROM.STAGE_INST  | GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[0].RESULT_FIFO_INST/GEN_BLOCK.FIFO_INST/fifo_mem_reg          | 248 x 36(READ_FIRST)   | W |   | 248 x 36(WRITE_FIRST)  |   | R | Port A and B     | 1      | 0      | 
+|CHAIN_INSTi_0/\GEN_SLOTS[5].GEN_STAGE_BRAM_ROM.STAGE_INST  | GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[1].RESULT_FIFO_INST/GEN_BLOCK.FIFO_INST/fifo_mem_reg          | 248 x 36(READ_FIRST)   | W |   | 248 x 36(WRITE_FIRST)  |   | R | Port A and B     | 1      | 0      | 
+|CHAIN_INSTi_0/\GEN_SLOTS[5].GEN_STAGE_BRAM_ROM.STAGE_INST  | GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[2].RESULT_FIFO_INST/GEN_BLOCK.FIFO_INST/fifo_mem_reg          | 248 x 36(READ_FIRST)   | W |   | 248 x 36(WRITE_FIRST)  |   | R | Port A and B     | 1      | 0      | 
+|CHAIN_INSTi_1/\GEN_SLOTS[3].GEN_STAGE_BRAM_ROM.STAGE_INST  | GEN_FIFOS[0].FIFO_INST/GEN_BLOCK.FIFO_INST/fifo_mem_reg                                            | 405 x 36(READ_FIRST)   | W |   | 405 x 36(WRITE_FIRST)  |   | R | Port A and B     | 1      | 0      | 
+|mr_fft_top_wrap                                            | GEN_SLOTS[2].GEN_STAGE_BRAM_ROM.STAGE_INST/GEN_FIFOS[0].FIFO_INST/GEN_BLOCK.FIFO_INST/fifo_mem_reg | 384 x 36(READ_FIRST)   | W |   | 384 x 36(WRITE_FIRST)  |   | R | Port A and B     | 1      | 0      | 
+|CHAIN_INSTi_1/\GEN_SLOTS[1].GEN_STAGE_BRAM_ROM.STAGE_INST  | GEN_FIFOS[0].FIFO_INST/GEN_BLOCK.FIFO_INST/fifo_mem_reg                                            | 0 K x 36(READ_FIRST)   | W |   | 0 K x 36(WRITE_FIRST)  |   | R | Port A and B     | 0      | 1      | 
+|mr_fft_top_wrap                                            | GEN_SLOTS[0].GEN_STAGE_BRAM_ROM.STAGE_INST/GEN_FIFOS[0].FIFO_INST/GEN_BLOCK.FIFO_INST/fifo_mem_reg | 1 K x 36(READ_FIRST)   | W |   | 1 K x 36(WRITE_FIRST)  |   | R | Port A and B     | 0      | 2      | 
++-----------------------------------------------------------+----------------------------------------------------------------------------------------------------+------------------------+---+---+------------------------+---+---+------------------+--------+--------+
+
+Note: The table above is a preliminary report that shows the Block RAMs at the current stage of the synthesis flow. Some Block RAMs may be reimplemented as non Block RAM primitives later in the synthesis flow. Multiple instantiated Block RAMs are reported only once. 
+
+Distributed RAM: Preliminary Mapping Report (see note below)
++---------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------+----------------+----------------------+--------------+
+|Module Name                                                                                                          | RTL Object                                                                                                                         | Inference      | Size (Depth x Width) | Primitives   | 
++---------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------+----------------+----------------------+--------------+
+|CHAIN_INSTi_0/\GEN_SLOTS[6].GEN_STAGE_BRAM_ROM.STAGE_INST                                                            | SKID_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                           | User Attribute | 16 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_0/\GEN_SLOTS[6].GEN_STAGE_BRAM_ROM.STAGE_INST                                                            | GEN_FIFOS[0].FIFO_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                                                              | User Attribute | 128 x 36             | RAM64M x 24  | 
+|CHAIN_INSTi_0/\GEN_SLOTS[6].GEN_STAGE_BRAM_ROM.STAGE_INST                                                            | GEN_FIFOS[1].FIFO_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                                                              | User Attribute | 128 x 36             | RAM64M x 24  | 
+|CHAIN_INSTi_0/\GEN_SLOTS[6].GEN_STAGE_BRAM_ROM.STAGE_INST                                                            | GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[0].RESULT_FIFO_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                            | User Attribute | 128 x 36             | RAM64M x 24  | 
+|CHAIN_INSTi_0/\GEN_SLOTS[6].GEN_STAGE_BRAM_ROM.STAGE_INST                                                            | GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[1].RESULT_FIFO_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                            | User Attribute | 128 x 36             | RAM64M x 24  | 
+|CHAIN_INSTi_0/\GEN_SLOTS[6].GEN_STAGE_BRAM_ROM.STAGE_INST                                                            | GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[2].RESULT_FIFO_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                            | User Attribute | 128 x 36             | RAM64M x 24  | 
+|CHAIN_INSTi_0/\GEN_SLOTS[5].GEN_STAGE_BRAM_ROM.STAGE_INST                                                            | SKID_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                           | User Attribute | 16 x 36              | RAM32M x 6   | 
+|mr_fft_top_wrap                                                                                                      | GEN_SLOTS[4].GEN_STAGE_BRAM_ROM.STAGE_INST/GEN_FIFOS[0].FIFO_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                   | User Attribute | 128 x 36             | RAM64M x 24  | 
+|mr_fft_top_wrap                                                                                                      | GEN_SLOTS[4].GEN_STAGE_BRAM_ROM.STAGE_INST/SKID_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                                | User Attribute | 16 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_1/\GEN_SLOTS[3].GEN_STAGE_BRAM_ROM.STAGE_INST                                                            | SKID_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                           | User Attribute | 16 x 36              | RAM32M x 6   | 
+|mr_fft_top_wrap                                                                                                      | GEN_SLOTS[2].GEN_STAGE_BRAM_ROM.STAGE_INST/SKID_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                                | User Attribute | 16 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_1/\GEN_SLOTS[1].GEN_STAGE_BRAM_ROM.STAGE_INST                                                            | SKID_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                           | User Attribute | 16 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_1/\GEN_SLOTS[7].GEN_STAGE_BRAM_ROM.STAGE_INST                                                            | SKID_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                           | User Attribute | 16 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_1/\GEN_SLOTS[7].GEN_STAGE_BRAM_ROM.STAGE_INST                                                            | GEN_FIFOS[0].FIFO_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                                                              | User Attribute | 32 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_1/\GEN_SLOTS[7].GEN_STAGE_BRAM_ROM.STAGE_INST                                                            | GEN_FIFOS[1].FIFO_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                                                              | User Attribute | 32 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_1/\GEN_SLOTS[7].GEN_STAGE_BRAM_ROM.STAGE_INST                                                            | GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[0].RESULT_FIFO_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                            | User Attribute | 32 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_1/\GEN_SLOTS[7].GEN_STAGE_BRAM_ROM.STAGE_INST                                                            | GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[1].RESULT_FIFO_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                            | User Attribute | 32 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_1/\GEN_SLOTS[7].GEN_STAGE_BRAM_ROM.STAGE_INST                                                            | GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[2].RESULT_FIFO_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                            | User Attribute | 32 x 36              | RAM32M x 6   | 
+|mr_fft_top_wrap                                                                                                      | GEN_SLOTS[10].GEN_STAGE_LUT_ROM.STAGE_INST/GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[0].RESULT_FIFO_INST/GEN_LUT.FIFO_INST/fifo_mem_reg | User Attribute | 8 x 36               | RAM32M x 6   | 
+|mr_fft_top_wrap                                                                                                      | GEN_SLOTS[10].GEN_STAGE_LUT_ROM.STAGE_INST/GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[1].RESULT_FIFO_INST/GEN_LUT.FIFO_INST/fifo_mem_reg | User Attribute | 8 x 36               | RAM32M x 6   | 
+|mr_fft_top_wrap                                                                                                      | GEN_SLOTS[10].GEN_STAGE_LUT_ROM.STAGE_INST/GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[2].RESULT_FIFO_INST/GEN_LUT.FIFO_INST/fifo_mem_reg | User Attribute | 8 x 36               | RAM32M x 6   | 
+|mr_fft_top_wrap                                                                                                      | GEN_SLOTS[10].GEN_STAGE_LUT_ROM.STAGE_INST/GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[3].RESULT_FIFO_INST/GEN_LUT.FIFO_INST/fifo_mem_reg | User Attribute | 8 x 36               | RAM32M x 6   | 
+|mr_fft_top_wrap                                                                                                      | GEN_SLOTS[10].GEN_STAGE_LUT_ROM.STAGE_INST/GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[4].RESULT_FIFO_INST/GEN_LUT.FIFO_INST/fifo_mem_reg | User Attribute | 8 x 36               | RAM32M x 6   | 
+|mr_fft_top_wrap                                                                                                      | GEN_SLOTS[10].GEN_STAGE_LUT_ROM.STAGE_INST/SKID_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                                | User Attribute | 16 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_2/\GEN_SLOTS[9].GEN_STAGE_LUT_ROM.STAGE_INST /SKID_INST                                                  | GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                                     | User Attribute | 16 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_2/\GEN_SLOTS[9].GEN_STAGE_LUT_ROM.STAGE_INST /\GEN_FIFOS[0].FIFO_INST                                    | GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                                     | User Attribute | 8 x 36               | RAM32M x 6   | 
+|CHAIN_INSTi_2/\GEN_SLOTS[9].GEN_STAGE_LUT_ROM.STAGE_INST /\GEN_FIFOS[1].FIFO_INST                                    | GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                                     | User Attribute | 8 x 36               | RAM32M x 6   | 
+|CHAIN_INSTi_2/\GEN_SLOTS[9].GEN_STAGE_LUT_ROM.STAGE_INST /\GEN_FIFOS[2].FIFO_INST                                    | GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                                     | User Attribute | 8 x 36               | RAM32M x 6   | 
+|CHAIN_INSTi_2/\GEN_SLOTS[9].GEN_STAGE_LUT_ROM.STAGE_INST /\GEN_FIFOS[3].FIFO_INST                                    | GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                                     | User Attribute | 8 x 36               | RAM32M x 6   | 
+|CHAIN_INSTi_2/\GEN_SLOTS[9].GEN_STAGE_LUT_ROM.STAGE_INST /\GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[0].RESULT_FIFO_INST  | GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                                     | User Attribute | 16 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_2/\GEN_SLOTS[9].GEN_STAGE_LUT_ROM.STAGE_INST /\GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[1].RESULT_FIFO_INST  | GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                                     | User Attribute | 16 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_2/\GEN_SLOTS[9].GEN_STAGE_LUT_ROM.STAGE_INST /\GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[2].RESULT_FIFO_INST  | GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                                     | User Attribute | 16 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_2/\GEN_SLOTS[9].GEN_STAGE_LUT_ROM.STAGE_INST /\GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[3].RESULT_FIFO_INST  | GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                                     | User Attribute | 16 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_2/\GEN_SLOTS[9].GEN_STAGE_LUT_ROM.STAGE_INST /\GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[4].RESULT_FIFO_INST  | GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                                     | User Attribute | 16 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_3/\GEN_SLOTS[8].GEN_STAGE_LUT_ROM.STAGE_INST /SKID_INST                                                  | GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                                     | User Attribute | 16 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_3/\GEN_SLOTS[8].GEN_STAGE_LUT_ROM.STAGE_INST /\GEN_FIFOS[0].FIFO_INST                                    | GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                                     | User Attribute | 32 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_3/\GEN_SLOTS[8].GEN_STAGE_LUT_ROM.STAGE_INST /\GEN_FIFOS[1].FIFO_INST                                    | GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                                     | User Attribute | 32 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_3/\GEN_SLOTS[8].GEN_STAGE_LUT_ROM.STAGE_INST /\GEN_FIFOS[2].FIFO_INST                                    | GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                                     | User Attribute | 32 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_3/\GEN_SLOTS[8].GEN_STAGE_LUT_ROM.STAGE_INST /\GEN_FIFOS[3].FIFO_INST                                    | GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                                     | User Attribute | 32 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_3/\GEN_SLOTS[8].GEN_STAGE_LUT_ROM.STAGE_INST /\GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[0].RESULT_FIFO_INST  | GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                                     | User Attribute | 32 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_3/\GEN_SLOTS[8].GEN_STAGE_LUT_ROM.STAGE_INST /\GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[1].RESULT_FIFO_INST  | GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                                     | User Attribute | 32 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_3/\GEN_SLOTS[8].GEN_STAGE_LUT_ROM.STAGE_INST /\GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[2].RESULT_FIFO_INST  | GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                                     | User Attribute | 32 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_3/\GEN_SLOTS[8].GEN_STAGE_LUT_ROM.STAGE_INST /\GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[3].RESULT_FIFO_INST  | GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                                     | User Attribute | 32 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_3/\GEN_SLOTS[8].GEN_STAGE_LUT_ROM.STAGE_INST /\GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[4].RESULT_FIFO_INST  | GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                                     | User Attribute | 32 x 36              | RAM32M x 6   | 
+|mr_fft_top_wrap                                                                                                      | GEN_SLOTS[0].GEN_STAGE_BRAM_ROM.STAGE_INST/SKID_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                                | User Attribute | 16 x 36              | RAM32M x 6   | 
+|mr_fft_top_wrap                                                                                                      | SCALER_INST/SKID_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                                                               | User Attribute | 8 x 36               | RAM32M x 6   | 
++---------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------+----------------+----------------------+--------------+
+
+Note: The table above is a preliminary report that shows the Distributed RAMs at the current stage of the synthesis flow. Some Distributed RAMs may be reimplemented as non Distributed RAM primitives later in the synthesis flow. Multiple instantiated RAMs are reported only once.
+
+DSP: Preliminary Mapping Report (see note below. The ' indicates corresponding REG is set)
++----------------+----------------------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+|Module Name     | DSP Mapping                | A Size | B Size | C Size | D Size | P Size | AREG | BREG | CREG | DREG | ADREG | MREG | PREG | 
++----------------+----------------------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+|mr_fft_preadder | C+A*(B:0x3224c)            | 23     | 17     | 13     | -      | 40     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | C+A*(B:0x3224c)            | 23     | 17     | 13     | -      | 40     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_rotator  | (C:0x8000)+((D'+A'')*B'')' | 18     | 18     | 17     | 18     | 34     | 2    | 2    | 0    | 1    | 1     | 1    | 1    | 
+|mr_fft_rotator  | (PCIN-((D'+A'')*B'')')'    | 18     | 18     | -      | 18     | 34     | 2    | 2    | -    | 1    | 1     | 1    | 1    | 
+|mr_fft_rotator  | (C+((D'-A'')*B'')')'       | 18     | 18     | 34     | 18     | 34     | 2    | 2    | 0    | 1    | 1     | 1    | 1    | 
+|mr_fft_preadder | C+A*(B:0x3224c)            | 23     | 17     | 13     | -      | 40     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | C+A*(B:0x3224c)            | 23     | 17     | 13     | -      | 40     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_rotator  | (C:0x8000)+((D'+A'')*B'')' | 18     | 18     | 17     | 18     | 34     | 2    | 2    | 0    | 1    | 1     | 1    | 1    | 
+|mr_fft_rotator  | (PCIN-((D'+A'')*B'')')'    | 18     | 18     | -      | 18     | 34     | 2    | 2    | -    | 1    | 1     | 1    | 1    | 
+|mr_fft_rotator  | (C+((D'-A'')*B'')')'       | 18     | 18     | 34     | 18     | 34     | 2    | 2    | 0    | 1    | 1     | 1    | 1    | 
+|mr_fft_rotator  | (C:0x8000)+((D'+A'')*B'')' | 18     | 18     | 17     | 18     | 34     | 2    | 2    | 0    | 1    | 1     | 1    | 1    | 
+|mr_fft_rotator  | (PCIN-((D'+A'')*B'')')'    | 18     | 18     | -      | 18     | 34     | 2    | 2    | -    | 1    | 1     | 1    | 1    | 
+|mr_fft_rotator  | (C+((D'-A'')*B'')')'       | 18     | 18     | 34     | 18     | 34     | 2    | 2    | 0    | 1    | 1     | 1    | 1    | 
+|mr_fft_rotator  | (C:0x8000)+((D'+A'')*B'')' | 18     | 18     | 17     | 18     | 34     | 2    | 2    | 0    | 1    | 1     | 1    | 1    | 
+|mr_fft_rotator  | (PCIN-((D'+A'')*B'')')'    | 18     | 18     | -      | 18     | 34     | 2    | 2    | -    | 1    | 1     | 1    | 1    | 
+|mr_fft_rotator  | (C+((D'-A'')*B'')')'       | 18     | 18     | 34     | 18     | 34     | 2    | 2    | 0    | 1    | 1     | 1    | 1    | 
+|mr_fft_preadder | C+A*(B:0x3224c)            | 23     | 17     | 13     | -      | 40     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | C+A*(B:0x3224c)            | 23     | 17     | 13     | -      | 40     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_rotator  | (C:0x8000)+((D'+A'')*B'')' | 18     | 18     | 17     | 18     | 34     | 2    | 2    | 0    | 1    | 1     | 1    | 1    | 
+|mr_fft_rotator  | (PCIN-((D'+A'')*B'')')'    | 18     | 18     | -      | 18     | 34     | 2    | 2    | -    | 1    | 1     | 1    | 1    | 
+|mr_fft_rotator  | (C+((D'-A'')*B'')')'       | 18     | 18     | 34     | 18     | 34     | 2    | 2    | 0    | 1    | 1     | 1    | 1    | 
+|mr_fft_preadder | (C+A*B)'                   | 23     | 18     | 13     | -      | 40     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | (C+A*B)'                   | 23     | 18     | 13     | -      | 40     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | (C:0x800)-A*(B:0x36987)    | 23     | 17     | 13     | -      | 40     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | (C:0x800)-A2*(B:0x3a301)   | 23     | 16     | 13     | -      | 40     | 1    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | C+A*(B:0x36987)            | 23     | 17     | 13     | -      | 40     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | C+A2*(B:0x3a301)           | 23     | 16     | 13     | -      | 40     | 1    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | (C:0x800)-A2*(B:0x189f2)   | 23     | 18     | 13     | -      | 40     | 1    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | C+A2*(B:0x189f2)           | 23     | 18     | 13     | -      | 40     | 1    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | (C+A*B)'                   | 23     | 18     | 13     | -      | 40     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | (C+A*B)'                   | 23     | 18     | 13     | -      | 40     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | (C:0x800)-A*(B:0x36987)    | 23     | 17     | 13     | -      | 40     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | (C:0x800)-A2*(B:0x3a301)   | 23     | 16     | 13     | -      | 40     | 1    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | C+A*(B:0x36987)            | 23     | 17     | 13     | -      | 40     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | C+A2*(B:0x3a301)           | 23     | 16     | 13     | -      | 40     | 1    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | (C:0x800)-A2*(B:0x189f2)   | 23     | 18     | 13     | -      | 40     | 1    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | C+A2*(B:0x189f2)           | 23     | 18     | 13     | -      | 40     | 1    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_rotator  | (C:0x8000)+((D'+A'')*B'')' | 18     | 18     | 17     | 18     | 34     | 2    | 2    | 0    | 1    | 1     | 1    | 1    | 
+|mr_fft_rotator  | (PCIN-((D'+A'')*B'')')'    | 18     | 18     | -      | 18     | 34     | 2    | 2    | -    | 1    | 1     | 1    | 1    | 
+|mr_fft_rotator  | (C+((D'-A'')*B'')')'       | 18     | 18     | 34     | 18     | 34     | 2    | 2    | 0    | 1    | 1     | 1    | 1    | 
+|mr_fft_preadder | (C+A*B)'                   | 23     | 18     | 13     | -      | 40     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | (C+A*B)'                   | 23     | 18     | 13     | -      | 40     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | (C:0x800)-A*(B:0x36987)    | 23     | 17     | 13     | -      | 40     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | (C:0x800)-A2*(B:0x3a301)   | 23     | 16     | 13     | -      | 40     | 1    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | C+A*(B:0x36987)            | 23     | 17     | 13     | -      | 40     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | C+A2*(B:0x3a301)           | 23     | 16     | 13     | -      | 40     | 1    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | (C:0x800)-A2*(B:0x189f2)   | 23     | 18     | 13     | -      | 40     | 1    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | C+A2*(B:0x189f2)           | 23     | 18     | 13     | -      | 40     | 1    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_rotator  | (C:0x8000)+((D'+A'')*B'')' | 18     | 18     | 17     | 18     | 34     | 2    | 2    | 0    | 1    | 1     | 1    | 1    | 
+|mr_fft_rotator  | (PCIN-((D'+A'')*B'')')'    | 18     | 18     | -      | 18     | 34     | 2    | 2    | -    | 1    | 1     | 1    | 1    | 
+|mr_fft_rotator  | (C+((D'-A'')*B'')')'       | 18     | 18     | 34     | 18     | 34     | 2    | 2    | 0    | 1    | 1     | 1    | 1    | 
+|mr_fft_scaler   | (C+A*B2)'                  | 25     | 18     | 22     | -      | 39     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_scaler   | (C+A*B2)'                  | 25     | 18     | 22     | -      | 39     | 0    | 1    | 0    | -    | -     | 0    | 1    | 
++----------------+----------------------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+
+Note: The table above is a preliminary report that shows the DSPs inferred at the current stage of the synthesis flow. Some DSP may be reimplemented as non DSP primitives later in the synthesis flow. Multiple instantiated DSPs are reported only once.
+---------------------------------------------------------------------------------
+Finished ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Applying XDC Timing Constraints
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Applying XDC Timing Constraints : Time (s): cpu = 00:00:44 ; elapsed = 00:01:02 . Memory (MB): peak = 2338.117 ; gain = 743.746 ; free physical = 7942 ; free virtual = 19665
+Synthesis current peak Physical Memory [PSS] (MB): peak = 5792.935; parent = 1378.770; children = 4432.148
+Synthesis current peak Virtual Memory [VSS] (MB): peak = 11197.492; parent = 2306.105; children = 8891.387
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Timing Optimization
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Timing Optimization : Time (s): cpu = 00:00:47 ; elapsed = 00:01:05 . Memory (MB): peak = 2338.117 ; gain = 743.746 ; free physical = 7897 ; free virtual = 19619
+Synthesis current peak Physical Memory [PSS] (MB): peak = 5821.556; parent = 1389.509; children = 4432.148
+Synthesis current peak Virtual Memory [VSS] (MB): peak = 11197.492; parent = 2306.105; children = 8891.387
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+
+Block RAM: Final Mapping Report
++-----------------------------------------------------------+----------------------------------------------------------------------------------------------------+------------------------+---+---+------------------------+---+---+------------------+--------+--------+
+|Module Name                                                | RTL Object                                                                                         | PORT A (Depth x Width) | W | R | PORT B (Depth x Width) | W | R | Ports driving FF | RAMB18 | RAMB36 | 
++-----------------------------------------------------------+----------------------------------------------------------------------------------------------------+------------------------+---+---+------------------------+---+---+------------------+--------+--------+
+|CHAIN_INSTi_0/\GEN_SLOTS[5].GEN_STAGE_BRAM_ROM.STAGE_INST  | GEN_FIFOS[0].FIFO_INST/GEN_BLOCK.FIFO_INST/fifo_mem_reg                                            | 243 x 36(READ_FIRST)   | W |   | 243 x 36(WRITE_FIRST)  |   | R | Port A and B     | 1      | 0      | 
+|CHAIN_INSTi_0/\GEN_SLOTS[5].GEN_STAGE_BRAM_ROM.STAGE_INST  | GEN_FIFOS[1].FIFO_INST/GEN_BLOCK.FIFO_INST/fifo_mem_reg                                            | 243 x 36(READ_FIRST)   | W |   | 243 x 36(WRITE_FIRST)  |   | R | Port A and B     | 1      | 0      | 
+|CHAIN_INSTi_0/\GEN_SLOTS[5].GEN_STAGE_BRAM_ROM.STAGE_INST  | GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[0].RESULT_FIFO_INST/GEN_BLOCK.FIFO_INST/fifo_mem_reg          | 248 x 36(READ_FIRST)   | W |   | 248 x 36(WRITE_FIRST)  |   | R | Port A and B     | 1      | 0      | 
+|CHAIN_INSTi_0/\GEN_SLOTS[5].GEN_STAGE_BRAM_ROM.STAGE_INST  | GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[1].RESULT_FIFO_INST/GEN_BLOCK.FIFO_INST/fifo_mem_reg          | 248 x 36(READ_FIRST)   | W |   | 248 x 36(WRITE_FIRST)  |   | R | Port A and B     | 1      | 0      | 
+|CHAIN_INSTi_0/\GEN_SLOTS[5].GEN_STAGE_BRAM_ROM.STAGE_INST  | GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[2].RESULT_FIFO_INST/GEN_BLOCK.FIFO_INST/fifo_mem_reg          | 248 x 36(READ_FIRST)   | W |   | 248 x 36(WRITE_FIRST)  |   | R | Port A and B     | 1      | 0      | 
+|CHAIN_INSTi_1/\GEN_SLOTS[3].GEN_STAGE_BRAM_ROM.STAGE_INST  | GEN_FIFOS[0].FIFO_INST/GEN_BLOCK.FIFO_INST/fifo_mem_reg                                            | 405 x 36(READ_FIRST)   | W |   | 405 x 36(WRITE_FIRST)  |   | R | Port A and B     | 1      | 0      | 
+|mr_fft_top_wrap                                            | GEN_SLOTS[2].GEN_STAGE_BRAM_ROM.STAGE_INST/GEN_FIFOS[0].FIFO_INST/GEN_BLOCK.FIFO_INST/fifo_mem_reg | 384 x 36(READ_FIRST)   | W |   | 384 x 36(WRITE_FIRST)  |   | R | Port A and B     | 1      | 0      | 
+|CHAIN_INSTi_1/\GEN_SLOTS[1].GEN_STAGE_BRAM_ROM.STAGE_INST  | GEN_FIFOS[0].FIFO_INST/GEN_BLOCK.FIFO_INST/fifo_mem_reg                                            | 0 K x 36(READ_FIRST)   | W |   | 0 K x 36(WRITE_FIRST)  |   | R | Port A and B     | 0      | 1      | 
+|mr_fft_top_wrap                                            | GEN_SLOTS[0].GEN_STAGE_BRAM_ROM.STAGE_INST/GEN_FIFOS[0].FIFO_INST/GEN_BLOCK.FIFO_INST/fifo_mem_reg | 1 K x 36(READ_FIRST)   | W |   | 1 K x 36(WRITE_FIRST)  |   | R | Port A and B     | 0      | 2      | 
++-----------------------------------------------------------+----------------------------------------------------------------------------------------------------+------------------------+---+---+------------------------+---+---+------------------+--------+--------+
+
+
+Distributed RAM: Final Mapping Report
++---------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------+----------------+----------------------+--------------+
+|Module Name                                                                                                          | RTL Object                                                                                                                         | Inference      | Size (Depth x Width) | Primitives   | 
++---------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------+----------------+----------------------+--------------+
+|CHAIN_INSTi_0/\GEN_SLOTS[6].GEN_STAGE_BRAM_ROM.STAGE_INST                                                            | SKID_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                           | User Attribute | 16 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_0/\GEN_SLOTS[6].GEN_STAGE_BRAM_ROM.STAGE_INST                                                            | GEN_FIFOS[0].FIFO_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                                                              | User Attribute | 128 x 36             | RAM64M x 24  | 
+|CHAIN_INSTi_0/\GEN_SLOTS[6].GEN_STAGE_BRAM_ROM.STAGE_INST                                                            | GEN_FIFOS[1].FIFO_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                                                              | User Attribute | 128 x 36             | RAM64M x 24  | 
+|CHAIN_INSTi_0/\GEN_SLOTS[6].GEN_STAGE_BRAM_ROM.STAGE_INST                                                            | GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[0].RESULT_FIFO_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                            | User Attribute | 128 x 36             | RAM64M x 24  | 
+|CHAIN_INSTi_0/\GEN_SLOTS[6].GEN_STAGE_BRAM_ROM.STAGE_INST                                                            | GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[1].RESULT_FIFO_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                            | User Attribute | 128 x 36             | RAM64M x 24  | 
+|CHAIN_INSTi_0/\GEN_SLOTS[6].GEN_STAGE_BRAM_ROM.STAGE_INST                                                            | GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[2].RESULT_FIFO_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                            | User Attribute | 128 x 36             | RAM64M x 24  | 
+|CHAIN_INSTi_0/\GEN_SLOTS[5].GEN_STAGE_BRAM_ROM.STAGE_INST                                                            | SKID_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                           | User Attribute | 16 x 36              | RAM32M x 6   | 
+|mr_fft_top_wrap                                                                                                      | GEN_SLOTS[4].GEN_STAGE_BRAM_ROM.STAGE_INST/GEN_FIFOS[0].FIFO_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                   | User Attribute | 128 x 36             | RAM64M x 24  | 
+|mr_fft_top_wrap                                                                                                      | GEN_SLOTS[4].GEN_STAGE_BRAM_ROM.STAGE_INST/SKID_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                                | User Attribute | 16 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_1/\GEN_SLOTS[3].GEN_STAGE_BRAM_ROM.STAGE_INST                                                            | SKID_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                           | User Attribute | 16 x 36              | RAM32M x 6   | 
+|mr_fft_top_wrap                                                                                                      | GEN_SLOTS[2].GEN_STAGE_BRAM_ROM.STAGE_INST/SKID_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                                | User Attribute | 16 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_1/\GEN_SLOTS[1].GEN_STAGE_BRAM_ROM.STAGE_INST                                                            | SKID_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                           | User Attribute | 16 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_1/\GEN_SLOTS[7].GEN_STAGE_BRAM_ROM.STAGE_INST                                                            | SKID_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                           | User Attribute | 16 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_1/\GEN_SLOTS[7].GEN_STAGE_BRAM_ROM.STAGE_INST                                                            | GEN_FIFOS[0].FIFO_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                                                              | User Attribute | 32 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_1/\GEN_SLOTS[7].GEN_STAGE_BRAM_ROM.STAGE_INST                                                            | GEN_FIFOS[1].FIFO_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                                                              | User Attribute | 32 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_1/\GEN_SLOTS[7].GEN_STAGE_BRAM_ROM.STAGE_INST                                                            | GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[0].RESULT_FIFO_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                            | User Attribute | 32 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_1/\GEN_SLOTS[7].GEN_STAGE_BRAM_ROM.STAGE_INST                                                            | GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[1].RESULT_FIFO_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                            | User Attribute | 32 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_1/\GEN_SLOTS[7].GEN_STAGE_BRAM_ROM.STAGE_INST                                                            | GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[2].RESULT_FIFO_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                            | User Attribute | 32 x 36              | RAM32M x 6   | 
+|mr_fft_top_wrap                                                                                                      | GEN_SLOTS[10].GEN_STAGE_LUT_ROM.STAGE_INST/GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[0].RESULT_FIFO_INST/GEN_LUT.FIFO_INST/fifo_mem_reg | User Attribute | 8 x 36               | RAM32M x 6   | 
+|mr_fft_top_wrap                                                                                                      | GEN_SLOTS[10].GEN_STAGE_LUT_ROM.STAGE_INST/GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[1].RESULT_FIFO_INST/GEN_LUT.FIFO_INST/fifo_mem_reg | User Attribute | 8 x 36               | RAM32M x 6   | 
+|mr_fft_top_wrap                                                                                                      | GEN_SLOTS[10].GEN_STAGE_LUT_ROM.STAGE_INST/GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[2].RESULT_FIFO_INST/GEN_LUT.FIFO_INST/fifo_mem_reg | User Attribute | 8 x 36               | RAM32M x 6   | 
+|mr_fft_top_wrap                                                                                                      | GEN_SLOTS[10].GEN_STAGE_LUT_ROM.STAGE_INST/GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[3].RESULT_FIFO_INST/GEN_LUT.FIFO_INST/fifo_mem_reg | User Attribute | 8 x 36               | RAM32M x 6   | 
+|mr_fft_top_wrap                                                                                                      | GEN_SLOTS[10].GEN_STAGE_LUT_ROM.STAGE_INST/GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[4].RESULT_FIFO_INST/GEN_LUT.FIFO_INST/fifo_mem_reg | User Attribute | 8 x 36               | RAM32M x 6   | 
+|mr_fft_top_wrap                                                                                                      | GEN_SLOTS[10].GEN_STAGE_LUT_ROM.STAGE_INST/SKID_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                                | User Attribute | 16 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_2/\GEN_SLOTS[9].GEN_STAGE_LUT_ROM.STAGE_INST /SKID_INST                                                  | GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                                     | User Attribute | 16 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_2/\GEN_SLOTS[9].GEN_STAGE_LUT_ROM.STAGE_INST /\GEN_FIFOS[0].FIFO_INST                                    | GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                                     | User Attribute | 8 x 36               | RAM32M x 6   | 
+|CHAIN_INSTi_2/\GEN_SLOTS[9].GEN_STAGE_LUT_ROM.STAGE_INST /\GEN_FIFOS[1].FIFO_INST                                    | GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                                     | User Attribute | 8 x 36               | RAM32M x 6   | 
+|CHAIN_INSTi_2/\GEN_SLOTS[9].GEN_STAGE_LUT_ROM.STAGE_INST /\GEN_FIFOS[2].FIFO_INST                                    | GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                                     | User Attribute | 8 x 36               | RAM32M x 6   | 
+|CHAIN_INSTi_2/\GEN_SLOTS[9].GEN_STAGE_LUT_ROM.STAGE_INST /\GEN_FIFOS[3].FIFO_INST                                    | GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                                     | User Attribute | 8 x 36               | RAM32M x 6   | 
+|CHAIN_INSTi_2/\GEN_SLOTS[9].GEN_STAGE_LUT_ROM.STAGE_INST /\GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[0].RESULT_FIFO_INST  | GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                                     | User Attribute | 16 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_2/\GEN_SLOTS[9].GEN_STAGE_LUT_ROM.STAGE_INST /\GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[1].RESULT_FIFO_INST  | GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                                     | User Attribute | 16 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_2/\GEN_SLOTS[9].GEN_STAGE_LUT_ROM.STAGE_INST /\GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[2].RESULT_FIFO_INST  | GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                                     | User Attribute | 16 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_2/\GEN_SLOTS[9].GEN_STAGE_LUT_ROM.STAGE_INST /\GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[3].RESULT_FIFO_INST  | GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                                     | User Attribute | 16 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_2/\GEN_SLOTS[9].GEN_STAGE_LUT_ROM.STAGE_INST /\GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[4].RESULT_FIFO_INST  | GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                                     | User Attribute | 16 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_3/\GEN_SLOTS[8].GEN_STAGE_LUT_ROM.STAGE_INST /SKID_INST                                                  | GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                                     | User Attribute | 16 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_3/\GEN_SLOTS[8].GEN_STAGE_LUT_ROM.STAGE_INST /\GEN_FIFOS[0].FIFO_INST                                    | GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                                     | User Attribute | 32 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_3/\GEN_SLOTS[8].GEN_STAGE_LUT_ROM.STAGE_INST /\GEN_FIFOS[1].FIFO_INST                                    | GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                                     | User Attribute | 32 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_3/\GEN_SLOTS[8].GEN_STAGE_LUT_ROM.STAGE_INST /\GEN_FIFOS[2].FIFO_INST                                    | GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                                     | User Attribute | 32 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_3/\GEN_SLOTS[8].GEN_STAGE_LUT_ROM.STAGE_INST /\GEN_FIFOS[3].FIFO_INST                                    | GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                                     | User Attribute | 32 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_3/\GEN_SLOTS[8].GEN_STAGE_LUT_ROM.STAGE_INST /\GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[0].RESULT_FIFO_INST  | GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                                     | User Attribute | 32 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_3/\GEN_SLOTS[8].GEN_STAGE_LUT_ROM.STAGE_INST /\GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[1].RESULT_FIFO_INST  | GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                                     | User Attribute | 32 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_3/\GEN_SLOTS[8].GEN_STAGE_LUT_ROM.STAGE_INST /\GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[2].RESULT_FIFO_INST  | GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                                     | User Attribute | 32 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_3/\GEN_SLOTS[8].GEN_STAGE_LUT_ROM.STAGE_INST /\GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[3].RESULT_FIFO_INST  | GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                                     | User Attribute | 32 x 36              | RAM32M x 6   | 
+|CHAIN_INSTi_3/\GEN_SLOTS[8].GEN_STAGE_LUT_ROM.STAGE_INST /\GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[4].RESULT_FIFO_INST  | GEN_LUT.FIFO_INST/fifo_mem_reg                                                                                                     | User Attribute | 32 x 36              | RAM32M x 6   | 
+|mr_fft_top_wrap                                                                                                      | SCALER_INST/SKID_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                                                               | User Attribute | 8 x 36               | RAM32M x 6   | 
+|mr_fft_top_wrap                                                                                                      | GEN_SLOTS[0].GEN_STAGE_BRAM_ROM.STAGE_INST/SKID_INST/GEN_LUT.FIFO_INST/fifo_mem_reg                                                | User Attribute | 16 x 36              | RAM32M x 6   | 
++---------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------------------------------------------------------------------------+----------------+----------------------+--------------+
+
+---------------------------------------------------------------------------------
+Finished ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Technology Mapping
+---------------------------------------------------------------------------------
+INFO: [Synth 8-7052] The timing for the instance mr_fft_top_inst/CHAIN_INST/GEN_SLOTS[5].GEN_STAGE_BRAM_ROM.STAGE_INST/GEN_FIFOS[0].FIFO_INST/GEN_BLOCK.FIFO_INST/fifo_mem_reg (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance mr_fft_top_inst/CHAIN_INST/GEN_SLOTS[5].GEN_STAGE_BRAM_ROM.STAGE_INST/GEN_FIFOS[1].FIFO_INST/GEN_BLOCK.FIFO_INST/fifo_mem_reg (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance mr_fft_top_inst/CHAIN_INST/GEN_SLOTS[5].GEN_STAGE_BRAM_ROM.STAGE_INST/GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[0].RESULT_FIFO_INST/GEN_BLOCK.FIFO_INST/fifo_mem_reg (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance mr_fft_top_inst/CHAIN_INST/GEN_SLOTS[5].GEN_STAGE_BRAM_ROM.STAGE_INST/GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[1].RESULT_FIFO_INST/GEN_BLOCK.FIFO_INST/fifo_mem_reg (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance mr_fft_top_inst/CHAIN_INST/GEN_SLOTS[5].GEN_STAGE_BRAM_ROM.STAGE_INST/GEN_RESULT_FIFOS_EN.GEN_RESULT_FIFOS[2].RESULT_FIFO_INST/GEN_BLOCK.FIFO_INST/fifo_mem_reg (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance mr_fft_top_inst/CHAIN_INST/GEN_SLOTS[3].GEN_STAGE_BRAM_ROM.STAGE_INST/GEN_FIFOS[0].FIFO_INST/GEN_BLOCK.FIFO_INST/fifo_mem_reg (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance mr_fft_top_inst/CHAIN_INST/GEN_SLOTS[2].GEN_STAGE_BRAM_ROM.STAGE_INST/GEN_FIFOS[0].FIFO_INST/GEN_BLOCK.FIFO_INST/fifo_mem_reg (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance mr_fft_top_inst/CHAIN_INST/GEN_SLOTS[1].GEN_STAGE_BRAM_ROM.STAGE_INST/GEN_FIFOS[0].FIFO_INST/GEN_BLOCK.FIFO_INST/fifo_mem_reg (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance mr_fft_top_inst/CHAIN_INST/GEN_SLOTS[9].GEN_STAGE_LUT_ROM.STAGE_INST/GEN_TWIDDLE_ROM.TWIDDLE_ROM_INST/single_g.read_reg_g.rom_q_reg (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance mr_fft_top_inst/CHAIN_INST/GEN_SLOTS[9].GEN_STAGE_LUT_ROM.STAGE_INST/GEN_TWIDDLE_ROM.TWIDDLE_ROM_INST/single_g.read_reg_g.rom_q_reg (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance mr_fft_top_inst/CHAIN_INST/GEN_SLOTS[0].GEN_STAGE_BRAM_ROM.STAGE_INST/GEN_FIFOS[0].FIFO_INST/GEN_BLOCK.FIFO_INST/fifo_mem_reg_0 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+INFO: [Synth 8-7052] The timing for the instance mr_fft_top_inst/CHAIN_INST/GEN_SLOTS[0].GEN_STAGE_BRAM_ROM.STAGE_INST/GEN_FIFOS[0].FIFO_INST/GEN_BLOCK.FIFO_INST/fifo_mem_reg_1 (implemented as a Block RAM) might be sub-optimal as no optional output register could be merged into the ram block. Providing additional output register may help in improving timing.
+---------------------------------------------------------------------------------
+Finished Technology Mapping : Time (s): cpu = 00:00:51 ; elapsed = 00:01:09 . Memory (MB): peak = 2338.117 ; gain = 743.746 ; free physical = 7857 ; free virtual = 19579
+Synthesis current peak Physical Memory [PSS] (MB): peak = 5826.438; parent = 1394.392; children = 4432.148
+Synthesis current peak Virtual Memory [VSS] (MB): peak = 11214.836; parent = 2323.449; children = 8891.387
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Final Netlist Cleanup
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Final Netlist Cleanup
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished IO Insertion : Time (s): cpu = 00:00:53 ; elapsed = 00:01:11 . Memory (MB): peak = 2338.117 ; gain = 743.746 ; free physical = 7857 ; free virtual = 19579
+Synthesis current peak Physical Memory [PSS] (MB): peak = 5829.692; parent = 1397.646; children = 4432.148
+Synthesis current peak Virtual Memory [VSS] (MB): peak = 11214.836; parent = 2323.449; children = 8891.387
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Instances
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Instances : Time (s): cpu = 00:00:53 ; elapsed = 00:01:11 . Memory (MB): peak = 2338.117 ; gain = 743.746 ; free physical = 7857 ; free virtual = 19579
+Synthesis current peak Physical Memory [PSS] (MB): peak = 5829.692; parent = 1397.646; children = 4432.148
+Synthesis current peak Virtual Memory [VSS] (MB): peak = 11214.836; parent = 2323.449; children = 8891.387
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Rebuilding User Hierarchy
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Rebuilding User Hierarchy : Time (s): cpu = 00:00:54 ; elapsed = 00:01:12 . Memory (MB): peak = 2338.117 ; gain = 743.746 ; free physical = 7854 ; free virtual = 19580
+Synthesis current peak Physical Memory [PSS] (MB): peak = 5833.583; parent = 1401.536; children = 4432.148
+Synthesis current peak Virtual Memory [VSS] (MB): peak = 11214.836; parent = 2323.449; children = 8891.387
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Ports
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Ports : Time (s): cpu = 00:00:54 ; elapsed = 00:01:13 . Memory (MB): peak = 2338.117 ; gain = 743.746 ; free physical = 7854 ; free virtual = 19580
+Synthesis current peak Physical Memory [PSS] (MB): peak = 5833.646; parent = 1401.599; children = 4432.148
+Synthesis current peak Virtual Memory [VSS] (MB): peak = 11214.836; parent = 2323.449; children = 8891.387
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Handling Custom Attributes
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:54 ; elapsed = 00:01:13 . Memory (MB): peak = 2338.117 ; gain = 743.746 ; free physical = 7854 ; free virtual = 19580
+Synthesis current peak Physical Memory [PSS] (MB): peak = 5836.376; parent = 1404.329; children = 4432.148
+Synthesis current peak Virtual Memory [VSS] (MB): peak = 11214.836; parent = 2323.449; children = 8891.387
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Nets
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Nets : Time (s): cpu = 00:00:54 ; elapsed = 00:01:13 . Memory (MB): peak = 2338.117 ; gain = 743.746 ; free physical = 7854 ; free virtual = 19580
+Synthesis current peak Physical Memory [PSS] (MB): peak = 5836.376; parent = 1404.329; children = 4432.148
+Synthesis current peak Virtual Memory [VSS] (MB): peak = 11214.836; parent = 2323.449; children = 8891.387
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+
+Static Shift Register Report:
++----------------+------------------------------------------------------------------------------------------------------------------------------------+--------+-------+--------------+--------------------+-------------------+--------+---------+
+|Module Name     | RTL Name                                                                                                                           | Length | Width | Reset Signal | Pull out first Reg | Pull out last Reg | SRL16E | SRLC32E | 
++----------------+------------------------------------------------------------------------------------------------------------------------------------+--------+-------+--------------+--------------------+-------------------+--------+---------+
+|mr_fft_top_wrap | mr_fft_top_inst/CHAIN_INST/GEN_SLOTS[6].GEN_STAGE_BRAM_ROM.STAGE_INST/GEN_TWIDDLE_ROM.TWIDDLE_ROM_INST/flags_out_reg_g.m_q2_reg[1] | 3      | 51    | NO           | NO                 | YES               | 51     | 0       | 
+|mr_fft_top_wrap | mr_fft_top_inst/CHAIN_INST/GEN_SLOTS[6].GEN_STAGE_BRAM_ROM.STAGE_INST/GEN_ROT_MULT.rot_word_d_reg[5][re][1]                        | 4      | 90    | NO           | NO                 | YES               | 90     | 0       | 
+|mr_fft_top_wrap | mr_fft_top_inst/CHAIN_INST/GEN_SLOTS[6].GEN_STAGE_BRAM_ROM.STAGE_INST/GEN_ROT_MULT.rot_word_d_reg[6][im][1]                        | 5      | 90    | NO           | NO                 | YES               | 90     | 0       | 
+|mr_fft_top_wrap | mr_fft_top_inst/CHAIN_INST/GEN_SLOTS[3].GEN_STAGE_BRAM_ROM.STAGE_INST/GEN_ROT_MULT.rot_word_d_reg[6][im][1]                        | 6      | 36    | NO           | NO                 | YES               | 36     | 0       | 
+|mr_fft_top_wrap | mr_fft_top_inst/CHAIN_INST/GEN_SLOTS[6].GEN_STAGE_BRAM_ROM.STAGE_INST/GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.v_reg[5]                  | 11     | 5     | YES          | NO                 | YES               | 5      | 0       | 
+|mr_fft_top_wrap | mr_fft_top_inst/CHAIN_INST/GEN_SLOTS[9].GEN_STAGE_LUT_ROM.STAGE_INST/GEN_ROT_MULT.ROTATOR_INST/GEN_PIPE.v_reg[5]                   | 10     | 2     | YES          | NO                 | YES               | 2      | 0       | 
++----------------+------------------------------------------------------------------------------------------------------------------------------------+--------+-------+--------------+--------------------+-------------------+--------+---------+
+
+---------------------------------------------------------------------------------
+Finished ROM, RAM, DSP, Shift Register and Retiming Reporting
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Writing Synthesis Report
+---------------------------------------------------------------------------------
+
+DSP Final Report (the ' indicates corresponding REG is set)
++----------------+-------------------------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+|Module Name     | DSP Mapping                   | A Size | B Size | C Size | D Size | P Size | AREG | BREG | CREG | DREG | ADREG | MREG | PREG | 
++----------------+-------------------------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+|mr_fft_preadder | (C+A*B)'                      | 30     | 18     | 12     | -      | 40     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | (C+A*B)'                      | 30     | 18     | 12     | -      | 40     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | (not(C+A*B))'                 | 30     | 18     | 12     | -      | 40     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | (not(C+A'*B))'                | 30     | 18     | 12     | -      | 40     | 1    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | (C+A*B)'                      | 30     | 18     | 12     | -      | 40     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | (C+A'*B)'                     | 30     | 18     | 12     | -      | 40     | 1    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | (not(C+A'*B))'                | 30     | 17     | 12     | -      | 40     | 1    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | (C+A'*B)'                     | 30     | 17     | 12     | -      | 40     | 1    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_rotator  | (C+((D'+A'')'*B'')')'         | 30     | 18     | 16     | 25     | 34     | 2    | 2    | 2    | 2    | 1     | 1    | 1    | 
+|mr_fft_rotator  | (not(PCIN+((D'+A'')'*B'')'))' | 30     | 18     | -      | 25     | 34     | 2    | 2    | -    | 2    | 1     | 1    | 1    | 
+|mr_fft_rotator  | (C+((D'-A'')'*B'')')'         | 30     | 18     | 48     | 25     | 34     | 2    | 2    | 2    | 2    | 1     | 1    | 1    | 
+|mr_fft_rotator  | (C+((D'+A'')'*B'')')'         | 30     | 18     | 16     | 25     | 34     | 2    | 2    | 2    | 2    | 1     | 1    | 1    | 
+|mr_fft_rotator  | (not(PCIN+((D'+A'')'*B'')'))' | 30     | 18     | -      | 25     | 34     | 2    | 2    | -    | 2    | 1     | 1    | 1    | 
+|mr_fft_rotator  | (C+((D'-A'')'*B'')')'         | 30     | 18     | 48     | 25     | 34     | 2    | 2    | 2    | 2    | 1     | 1    | 1    | 
+|mr_fft_rotator  | (C+((D'+A'')'*B'')')'         | 30     | 18     | 16     | 25     | 34     | 2    | 2    | 2    | 2    | 1     | 1    | 1    | 
+|mr_fft_rotator  | (not(PCIN+((D'+A'')'*B'')'))' | 30     | 18     | -      | 25     | 34     | 2    | 2    | -    | 2    | 1     | 1    | 1    | 
+|mr_fft_rotator  | (C+((D'-A'')'*B'')')'         | 30     | 18     | 48     | 25     | 34     | 2    | 2    | 2    | 2    | 1     | 1    | 1    | 
+|mr_fft_preadder | (C+A*B)'                      | 30     | 18     | 12     | -      | 40     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | (C+A*B)'                      | 30     | 18     | 12     | -      | 40     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_rotator  | (C+((D'+A'')'*B'')')'         | 30     | 18     | 16     | 25     | 34     | 2    | 2    | 2    | 2    | 1     | 1    | 1    | 
+|mr_fft_rotator  | (not(PCIN+((D'+A'')'*B'')'))' | 30     | 18     | -      | 25     | 34     | 2    | 2    | -    | 2    | 1     | 1    | 1    | 
+|mr_fft_rotator  | (C+((D'-A'')'*B'')')'         | 30     | 18     | 48     | 25     | 34     | 2    | 2    | 2    | 2    | 1     | 1    | 1    | 
+|mr_fft_preadder | (C+A*B)'                      | 30     | 18     | 12     | -      | 40     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | (C+A*B)'                      | 30     | 18     | 12     | -      | 40     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_rotator  | (C+((D'+A'')'*B'')')'         | 30     | 18     | 16     | 25     | 34     | 2    | 2    | 2    | 2    | 1     | 1    | 1    | 
+|mr_fft_rotator  | (not(PCIN+((D'+A'')'*B'')'))' | 30     | 18     | -      | 25     | 34     | 2    | 2    | -    | 2    | 1     | 1    | 1    | 
+|mr_fft_rotator  | (C+((D'-A'')'*B'')')'         | 30     | 18     | 48     | 25     | 34     | 2    | 2    | 2    | 2    | 1     | 1    | 1    | 
+|mr_fft_preadder | (C+A*B)'                      | 30     | 18     | 12     | -      | 40     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | (C+A*B)'                      | 30     | 18     | 12     | -      | 40     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_rotator  | (C+((D'+A'')'*B'')')'         | 30     | 18     | 16     | 25     | 34     | 2    | 2    | 2    | 2    | 1     | 1    | 1    | 
+|mr_fft_rotator  | (not(PCIN+((D'+A'')'*B'')'))' | 30     | 18     | -      | 25     | 34     | 2    | 2    | -    | 2    | 1     | 1    | 1    | 
+|mr_fft_rotator  | (C+((D'-A'')'*B'')')'         | 30     | 18     | 48     | 25     | 34     | 2    | 2    | 2    | 2    | 1     | 1    | 1    | 
+|mr_fft_preadder | (C+A*B)'                      | 30     | 18     | 12     | -      | 40     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | (C+A*B)'                      | 30     | 18     | 12     | -      | 40     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | (not(C+A*B))'                 | 30     | 18     | 12     | -      | 40     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | (not(C+A'*B))'                | 30     | 18     | 12     | -      | 40     | 1    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | (C+A*B)'                      | 30     | 18     | 12     | -      | 40     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | (C+A'*B)'                     | 30     | 18     | 12     | -      | 40     | 1    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | (not(C+A'*B))'                | 30     | 17     | 12     | -      | 40     | 1    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | (C+A'*B)'                     | 30     | 17     | 12     | -      | 40     | 1    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_rotator  | (C+((D'+A'')'*B'')')'         | 30     | 18     | 16     | 25     | 34     | 2    | 2    | 2    | 2    | 1     | 1    | 1    | 
+|mr_fft_rotator  | (not(PCIN+((D'+A'')'*B'')'))' | 30     | 18     | -      | 25     | 34     | 2    | 2    | -    | 2    | 1     | 1    | 1    | 
+|mr_fft_rotator  | (C+((D'-A'')'*B'')')'         | 30     | 18     | 48     | 25     | 34     | 2    | 2    | 2    | 2    | 1     | 1    | 1    | 
+|mr_fft_preadder | (C+A*B)'                      | 30     | 18     | 12     | -      | 40     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | (C+A*B)'                      | 30     | 18     | 12     | -      | 40     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | (not(C+A*B))'                 | 30     | 18     | 12     | -      | 40     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | (not(C+A'*B))'                | 30     | 18     | 12     | -      | 40     | 1    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | (C+A*B)'                      | 30     | 18     | 12     | -      | 40     | 0    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | (C+A'*B)'                     | 30     | 18     | 12     | -      | 40     | 1    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | (not(C+A'*B))'                | 30     | 17     | 12     | -      | 40     | 1    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_preadder | (C+A'*B)'                     | 30     | 17     | 12     | -      | 40     | 1    | 0    | 0    | -    | -     | 0    | 1    | 
+|mr_fft_scaler   | (C+A*B'')'                    | 22     | 18     | 21     | -      | 39     | 0    | 2    | 2    | -    | -     | 0    | 1    | 
+|mr_fft_scaler   | (C+A*B'')'                    | 22     | 18     | 21     | -      | 39     | 0    | 2    | 2    | -    | -     | 0    | 1    | 
++----------------+-------------------------------+--------+--------+--------+--------+--------+------+------+------+------+-------+------+------+
+
+
+Report BlackBoxes: 
++-+--------------+----------+
+| |BlackBox name |Instances |
++-+--------------+----------+
++-+--------------+----------+
+
+Report Cell Usage: 
++------+---------+------+
+|      |Cell     |Count |
++------+---------+------+
+|1     |CARRY4   |  1372|
+|2     |DSP48E1  |    53|
+|7     |LUT1     |   599|
+|8     |LUT2     |  2875|
+|9     |LUT3     |  2968|
+|10    |LUT4     |  1519|
+|11    |LUT5     |  2516|
+|12    |LUT6     |  2739|
+|13    |RAM32M   |   240|
+|14    |RAM64M   |   144|
+|15    |RAMB18E1 |    14|
+|23    |RAMB36E1 |     9|
+|31    |SRL16E   |   274|
+|32    |FDRE     |  8796|
+|33    |FDSE     |    22|
++------+---------+------+
+---------------------------------------------------------------------------------
+Finished Writing Synthesis Report : Time (s): cpu = 00:00:54 ; elapsed = 00:01:13 . Memory (MB): peak = 2338.117 ; gain = 743.746 ; free physical = 7854 ; free virtual = 19580
+Synthesis current peak Physical Memory [PSS] (MB): peak = 5836.454; parent = 1404.407; children = 4432.148
+Synthesis current peak Virtual Memory [VSS] (MB): peak = 11214.836; parent = 2323.449; children = 8891.387
+---------------------------------------------------------------------------------
+Synthesis finished with 0 errors, 0 critical warnings and 83 warnings.
+Synthesis Optimization Runtime : Time (s): cpu = 00:00:54 ; elapsed = 00:01:16 . Memory (MB): peak = 2338.117 ; gain = 585.996 ; free physical = 12934 ; free virtual = 24661
+Synthesis Optimization Complete : Time (s): cpu = 00:00:56 ; elapsed = 00:01:18 . Memory (MB): peak = 2338.117 ; gain = 743.746 ; free physical = 12934 ; free virtual = 24661
+INFO: [Project 1-571] Translating synthesized netlist
+Netlist sorting complete. Time (s): cpu = 00:00:00.15 ; elapsed = 00:00:00.15 . Memory (MB): peak = 2338.117 ; gain = 0.000 ; free physical = 12925 ; free virtual = 24652
+INFO: [Netlist 29-17] Analyzing 1832 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+INFO: [Project 1-570] Preparing netlist for logic optimization
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2339.453 ; gain = 0.000 ; free physical = 12869 ; free virtual = 24595
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 384 instances were transformed.
+  RAM32M => RAM32M (RAMD32(x6), RAMS32(x2)): 240 instances
+  RAM64M => RAM64M (RAMD64E(x4)): 144 instances
+
+Synth Design complete, checksum: 530266f7
+INFO: [Common 17-83] Releasing license: Synthesis
+226 Infos, 229 Warnings, 0 Critical Warnings and 0 Errors encountered.
+synth_design completed successfully
+synth_design: Time (s): cpu = 00:01:00 ; elapsed = 00:01:22 . Memory (MB): peak = 2339.453 ; gain = 1013.621 ; free physical = 13056 ; free virtual = 24782
+INFO: [Common 17-1381] The checkpoint '/home/makotolagano/Faks/claude_ws/mixed_radix_fft/vivado_proj/mr_fft.runs/synth_1/mr_fft_top_wrap.dcp' has been generated.
+INFO: [runtcl-4] Executing : report_utilization -file mr_fft_top_wrap_utilization_synth.rpt -pb mr_fft_top_wrap_utilization_synth.pb
+INFO: [Common 17-206] Exiting Vivado at Mon Dec  7 16:50:40 2026...

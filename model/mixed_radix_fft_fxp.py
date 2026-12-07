@@ -708,31 +708,42 @@ class MixedRadix_Rotator_FXP:
 
 
 class RadixPhaseController:
-    def __init__(self, cfg, cfg_delay):
+    def __init__(self, cfg, cfg_delay, parity0=0):
         self.cfg = int(cfg)
         self.cfg_delay = int(cfg_delay)
         if self.cfg_delay < 1:
             raise ValueError('cfg_delay must be >= 1')
         self.phase = 0
         self.delay_cnt = 0
+        # block parity, toggles after the last phase of a block. parity0 is the
+        # parity of the first block this model stage sees: in a model chain a
+        # stage also counts the invalid samples of the earlier stages' latency
+        # (the RTL counts valid beats only), so the chain passes the offset.
+        self.parity0 = int(parity0) & 1
+        self.parity = self.parity0
 
     def reset(self):
         self.phase = 0
         self.delay_cnt = 0
+        self.parity = self.parity0
 
     def tick(self, valid=True):
         if not valid:
             return
         if self.delay_cnt == (self.cfg_delay - 1):
             self.delay_cnt = 0
-            self.phase = 0 if self.phase == (self.cfg - 1) else self.phase + 1
+            if self.phase == (self.cfg - 1):
+                self.phase = 0
+                self.parity ^= 1
+            else:
+                self.phase += 1
         else:
             self.delay_cnt += 1
 
 
 class MixedRadix_SDF_stage_counter_ctrl_FXP:
     """SDF butterfly stage with a CAPABILITY generic (mirrors the stage types of
-    docs/reconfigurable_fft_midbypass_reversed_architecture.md):
+    docs/ip/architecture.md):
 
         capability 5 (radix235): 4 delay FIFOs, full preadder, config in {2,3,5}
         capability 3 (radix23) : 2 delay FIFOs, k6-only preadder, config in {2,3}
@@ -740,12 +751,28 @@ class MixedRadix_SDF_stage_counter_ctrl_FXP:
 
     The runtime `config` (radix) must be within the build-time capability. For the
     same (config, size) every capability produces a bit-identical output stream, so
-    stages of different capability can be mixed freely in a chain."""
+    stages of different capability can be mixed freely in a chain.
 
-    def __init__(self, config, stage_index, size, cfg_delay=None, s0=2, s1=1, dtype='fxp-s32/12', preadder_shift_bits=None, overflow='wrap', twiddle_dtype=None, twiddle_source='exact', lut=None, twiddle_rounding='around', twiddle_configs=None, inner_type=None, input_dtype=None, coeff_dtype=None, rounding='floor', capability=5, preadder_exit_round=False, preadder_internal_frac=None):
+    rot_mode selects the twiddle of the stage (radix-2^2 pairs, RTL G_ROT_MODE
+    and G_TW_DEFER):
+        'normal'  : arm p, position k rotated by W_N^(p*k)
+        'trivial' : first stage of a radix-2^2 pair (radix 2): multiply by -j
+                    when p = 1 and k >= D/2, else by 1 (exact, no ROM)
+        'deferred': second stage of a pair (radix 2): rotated by
+                    W_(2N)^((q + 2p)*k), q = parity of the block (which half of
+                    the previous stage output it is); the W_(2N)^(q*k) factor
+                    of the previous stage is moved here"""
+
+    def __init__(self, config, stage_index, size, cfg_delay=None, s0=2, s1=1, dtype='fxp-s32/12', preadder_shift_bits=None, overflow='wrap', twiddle_dtype=None, twiddle_source='exact', lut=None, twiddle_rounding='around', twiddle_configs=None, inner_type=None, input_dtype=None, coeff_dtype=None, rounding='floor', capability=5, preadder_exit_round=False, preadder_internal_frac=None, rot_mode='normal',
+                 parity0=0):
         if int(capability) not in [2, 3, 5]:
             raise ValueError('capability must be 5 (radix235), 3 (radix23) or 2 (radix2)')
         self.capability = int(capability)
+        if rot_mode not in ('normal', 'trivial', 'deferred'):
+            raise ValueError("rot_mode must be 'normal', 'trivial' or 'deferred'")
+        if rot_mode != 'normal' and int(config) != 2:
+            raise ValueError('radix-2^2 rotation modes need a radix-2 stage')
+        self.rot_mode = rot_mode
         if int(config) not in [2, 3, 5]:
             raise ValueError('This implementation is for radix-2-3-5 stages (config=5 or 3 or 2)')
         if int(config) > self.capability:
@@ -796,7 +823,12 @@ class MixedRadix_SDF_stage_counter_ctrl_FXP:
         self.pre_adder = MixedRadix_PreAdder_FXP(dtype=inner, shift_bits=preadder_shift_bits, overflow=overflow, coeff_dtype=coeff_dtype, rounding=rounding, capability=self.capability, exit_round=preadder_exit_round, internal_frac=preadder_internal_frac)
         self.rotator = MixedRadix_Rotator_FXP(config=self.config, stage_index=self.stage_index, size=self.num_of_samples, dtype=inner, overflow=overflow, twiddle_dtype=twiddle_dtype, twiddle_source=twiddle_source, lut=lut, twiddle_rounding=twiddle_rounding, twiddle_configs=twiddle_configs, rounding=rounding)
 
-        self.ctrl = RadixPhaseController(cfg=self.config, cfg_delay=self.cfg_delay)
+        self.ctrl = RadixPhaseController(cfg=self.config, cfg_delay=self.cfg_delay, parity0=parity0)
+        if self.rot_mode == 'deferred':
+            # table of the previous stage size 2N (same quantizer as the rotator)
+            qz_tw = _Quantizer(dtype=(twiddle_dtype or inner), overflow=overflow, rounding=twiddle_rounding)
+            self.tw_defer = TwiddleOctantROM([(self.config, 2 * self.num_of_samples)],
+                                             self.stage_index, qz_tw)
         # Twiddle control is just self.ctrl DELAYED to the twiddle-multiply pipeline
         # stage: push (phase, delay_cnt) every cycle, pop when the rotator rotates
         # (rot_en). This delay line auto-matches the stage's datapath latency, so the
@@ -904,12 +936,19 @@ class MixedRadix_SDF_stage_counter_ctrl_FXP:
             rot_en = self.fifo_3.is_full()
 
         # delay the phase controller signals to the twiddle-multiply stage
-        self._tw_delay.append((self.ctrl.phase, self.ctrl.delay_cnt))
+        self._tw_delay.append((self.ctrl.phase, self.ctrl.delay_cnt, self.ctrl.parity))
         if rot_en:
-            tw_phase, tw_dc = self._tw_delay.popleft()
+            tw_phase, tw_dc, tw_par = self._tw_delay.popleft()
         else:
-            tw_phase, tw_dc = 0, 0        # not used (rotate is a no-op when not rot_en)
-        self.rotator.rotate(rot_en, tw_phase, tw_dc)
+            tw_phase, tw_dc, tw_par = 0, 0, 0   # not used (rotate is a no-op when not rot_en)
+        if self.rot_mode == 'normal':
+            self.rotator.rotate(rot_en, tw_phase, tw_dc)
+        elif rot_en:
+            if self.rot_mode == 'trivial':
+                tw = complex(0, -1) if (tw_phase == 1 and tw_dc >= self.cfg_delay // 2) else complex(1, 0)
+            else:
+                tw = self.tw_defer._recon((tw_par + 2 * tw_phase) * tw_dc, self.tw_defer.cur)
+            self.rotator.output = self.rotator.qz.qc(self.rotator.input * tw)
         self.output_sample = self.qz.qc(self.rotator.output)
 
         self.ctrl.tick(valid=True)

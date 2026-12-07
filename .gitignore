@@ -9,3 +9,39 @@ scripts/*.str
 scripts/*.pb
 scripts/*.jou
 model/results*
+
+# GHDL build products (make -C scripts ...)
+outputs/
+scripts/tb_*
+scripts/e~*.o
+scripts/*.o
+scripts/vivado/
+
+# generated golden vectors read at run time (model/chain_ref.py, model/twiddle_rom_ref.py)
+rtl/tb/chain_vectors.csv
+tw_vectors/
+
+# Python
+__pycache__/
+*.pyc
+
+# LaTeX build products (the PDFs are kept)
+docs/thesis/*.aux
+docs/thesis/*.log
+docs/thesis/*.fls
+docs/thesis/*.fdb_latexmk
+docs/thesis/*.synctex.gz
+docs/thesis/*.toc
+docs/thesis/*.out
+docs/thesis/*.nav
+docs/thesis/*.snm
+docs/thesis/*.lof
+docs/thesis/*.lot
+
+# third-party papers and standards: copyrighted, keep them local only
+docs/papers/
+
+# editor and OS files
+.DS_Store
+*.bkp
+.claude/settings.local.json

@@ -106,7 +106,21 @@ begin
 	              ( ((not mid_v) and head_v and not pop) or mid_to_head );
 	wr_to_mem  <= i_wr_en and not wr_to_head and not wr_to_mid and not full_s;
 
-	-- block RAM: write port and sync read into rd_q
+	-- simulation check: a write that finds the memory full is dropped
+	-- synthesis translate_off
+	PROC_OVERFLOW_CHECK: process(i_clk)
+	begin
+		if rising_edge(i_clk) then
+			if i_reset = '0' then
+				assert not (i_wr_en = '1' and wr_to_head = '0' and wr_to_mid = '0' and full_s = '1')
+					report "fifo_fwft: write to a full FIFO, word dropped"
+					severity error;
+			end if;
+		end if;
+	end process PROC_OVERFLOW_CHECK;
+	-- synthesis translate_on
+
+		-- block RAM: write port and sync read into rd_q
 	PROC_MEM: process(i_clk)
 	begin
 		if rising_edge(i_clk) then

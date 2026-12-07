@@ -144,9 +144,22 @@ def factorize(n):
     return radices
 
 
-def total_shift(n):
-    """Sum of per-stage scaling shifts (fixed schedule: 2->1, 3->2, 5->3)."""
-    return sum({2: 1, 3: 2, 5: 3}[r] for r in factorize(n))
+def total_shift(n, scaling='balanced'):
+    """Sum of the per-stage scaling shifts (clone of mr_fft_ip.shift_schedule).
+    'balanced' is the RTL default (c_balanced_scaling); 'fixed' is 2->1, 3->2,
+    5->3."""
+    fixed = {2: 1, 3: 2, 5: 3}
+    cands = {2: (1,), 3: (1, 2), 5: (2, 3)}
+    prod_r, prod_s, total = 1, 1, 0
+    for r in factorize(n):
+        if scaling == 'fixed':
+            sh = fixed[r]
+        else:
+            sh = next((c for c in cands[r] if prod_r * r <= prod_s << c), cands[r][-1])
+        prod_r *= r
+        prod_s <<= sh
+        total += sh
+    return total
 
 
 def digit_reverse_perm(radices):
@@ -195,7 +208,8 @@ def make_signal(kind, n, seed=1):
         while math.gcd(k, n) != 1:
             k += 1
         idx = np.arange(n)
-        return np.sqrt(2) * np.exp(2j * np.pi * k * idx / n)
+        # each component peaks at 0.9 (the chain input contract)
+        return 0.9 * np.exp(2j * np.pi * k * idx / n)
     if kind == 'qam16':
         pts = np.array([-3, -1, 1, 3], dtype=float) / np.sqrt(10)
         x = pts[rng.integers(0, 4, n)] + 1j * pts[rng.integers(0, 4, n)]

@@ -6,7 +6,7 @@ wrap overflow, exit_round (internals exact, products trimmed half-up to
 internal_frac=22 fraction bits), half_up rounding, and the FIXED scaling
 schedule: the preadder applies an output right-shift derived from the radix
 mode (radix-2 -> 1, radix-3 -> 2, radix-5 -> 3) folded into the single
-half-up exit rounding. See docs/datapath_width_convention.md.
+half-up exit rounding. See docs/ip/fixed_point.md.
 
 Regenerate:  python model/preadder_ref.py
 Consumed by: rtl/tb/tb_mr_fft_preadder_gen.vhd

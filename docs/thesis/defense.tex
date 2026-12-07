@@ -1,0 +1,194 @@
+% Thesis defense presentation -- compile with: pdflatex defense.tex (twice)
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+
+\usetheme{Madrid}
+\setbeamertemplate{navigation symbols}{} % remove navigation icons
+\setbeamertemplate{footline}[frame number] % just the frame number
+
+\title[Mixed-Radix FFT on FPGA]{Efficient Hardware Implementation of a\\Mixed-Radix Fast Fourier Transform Algorithm}
+\author[Lazar Dobrić]{Lazar Dobrić\\[1ex]\small mentor: dr Vladimir Petrović, assistant professor}
+\institute[ETF]{University of Belgrade -- School of Electrical Engineering}
+\date{September 2026}
+
+\begin{document}
+
+\begin{frame}
+    \titlepage
+\end{frame}
+
+\begin{frame}{Outline}
+    \begin{itemize}
+        \item Motivation and 5G NR requirements
+        \item Mixed-radix FFT background
+        \item Hardware architecture
+        \item Software model and verification
+        \item Results
+        \item Future work and conclusion
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Motivation}
+    \begin{itemize}
+        \item OFDM is the modulation scheme of 4G LTE, 5G NR and WiFi; its core is the DFT, computed by the FFT
+        \item High data rates require hardware acceleration of the FFT
+        \item ASICs are too rigid for evolving standards $\Rightarrow$ FPGA acceleration
+        \item 5G NR requires \emph{mixed-radix} transform sizes:
+        \begin{itemize}
+            \item downlink/uplink OFDM: $N = 1536 = 3 \cdot 2^9$, $N = 3072 = 3 \cdot 2^{10}$ next to powers of two
+            \item uplink DFT-s-OFDM: $M = 12 \cdot M_{RB}$, with $M_{RB} = 2^{\alpha_2} 3^{\alpha_3} 5^{\alpha_5}$
+        \end{itemize}
+        \item[$\Rightarrow$] 53 transform sizes of the form $N = 2^a \cdot 3^b \cdot 5^c$, from $12$ to $3240$
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Mixed-radix FFT in a nutshell}
+    \begin{columns}
+        \column{0.55\textwidth}
+        \begin{itemize}
+            \item $N = N_1 N_2 \cdots N_k$: cascade of radix-$N_1$, radix-$N_2$, \dots stages
+            \item example $N = 30 = 2 \cdot 3 \cdot 5$
+            \item DIF output comes in \emph{digit-reversed} order
+        \end{itemize}
+        \column{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth,height=0.85\textheight,keepaspectratio]{figs/n3_full_graph.pdf}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Architecture: reconfigurable SDF chain}
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.45\textheight,keepaspectratio]{figs/sdf_reconfig_high_level.pdf}
+
+    \begin{itemize}
+        \item Single-path delay feedback: one butterfly per stage, one sample per clock cycle
+        \item 11 slots, 3 capabilities (radix-2, radix-2/3, radix-2/3/5); unused slots bypassed
+        \item Quasi-static reconfiguration: radix and delay set per configuration, never mid-frame
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Stage structure}
+    \centering
+    \includegraphics[width=\textwidth,height=0.55\textheight,keepaspectratio]{figs/sdf_reconf_radix235_stage.pdf}
+
+    \begin{itemize}
+        \item Delay FIFOs align the butterfly arms; result FIFOs absorb preadder latency
+        \item Skid FIFO + credit counter: no combinational ready/valid path between stages
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Preadder: cheap coefficient multipliers}
+    \begin{columns}
+        \column{0.55\textwidth}
+        \begin{itemize}
+            \item Every coefficient of the 3- and 5-point DFT is purely real or purely imaginary
+            \item Complex $\times$ real coefficient: 2 real multiplications instead of 4
+            \item Radix-2/3/5 preadder: 8 DSP blocks (shared $k_6/k_2$ multiplier)
+            \item Exactly one rounding per butterfly output
+        \end{itemize}
+        \column{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figs/reconf235_bu_zola.pdf}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Twiddle factor unit}
+    \centering
+    \includegraphics[width=\textwidth,height=0.5\textheight,keepaspectratio]{figs/twiddle_factor_unit.pdf}
+
+    \begin{itemize}
+        \item Only the first octant of the unit circle stored in a ROM (block RAM)
+        \item Exponent $k = p \cdot n$ from an accumulator -- no multiplier
+        \item Reconstruction: conjugation and $j^m$ -- multiplexers only
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Scaling and number formats}
+    \begin{itemize}
+        \item Fixed scaling schedule: every stage divides by $2^s$, $s = \lceil \log_2 r \rceil$ -- a plain shift
+        \item Final scaler corrects the residual gain $c = 2^S / N = (4/3)^{n_3} (8/5)^{n_5}$
+        \item Formats chosen around the FPGA primitives:
+        \begin{itemize}
+            \item data s2.16 (18 b): one 36~Kb block-RAM word, DSP48E1 B port
+            \item preadder s5.18 (23 b): DSP48E1 A port, exact adder tree
+            \item products s6.22, scaler constant s4.21
+        \end{itemize}
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Software model and verification}
+    \begin{itemize}
+        \item Bit-exact Python reference model (floating-point + fixed-point, class per RTL entity)
+        \item Generates stimuli and expected responses as integer codes
+        \item GHDL self-checking testbenches: FIFO, preadder, twiddle ROM, stage, top level
+        \item[$\Rightarrow$] RTL proven bit-exact against the model
+        \item Same test repeated on the board over AXI DMA: bit-exact in all 53 configurations
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Implementation on the PYNQ-Z2}
+    \centering
+    \includegraphics[trim=101 45 98 41,clip,angle=-90,totalheight=0.8\textheight]{figs/my_block_diagram.pdf}
+
+    Zynq-7000 XC7Z020; AXI4-Lite configuration, AXI DMA streaming
+\end{frame}
+
+\begin{frame}{Results}
+    \begin{columns}
+        \column{0.5\textwidth}
+        \begin{itemize}
+            \item $f_{max} = 131.6$~MHz (7.6~ns, WNS $+0.043$~ns)
+            \item Throughput: 1 sample/cycle in every configuration
+            \item Bit-exact with the model in simulation and on the board
+        \end{itemize}
+        \column{0.5\textwidth}
+        \centering
+        \begin{tabular}{l r r}
+            resource & used & util. \\
+            \hline
+            Slice LUTs & 17538 & 33\% \\
+            Slice registers & 12780 & 12\% \\
+            Block RAM (36 Kb) & 34 & 24\% \\
+            DSP48E1 & 72 & 33\% \\
+        \end{tabular}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Measured quantization noise (model = hardware)}
+    \centering
+    \includegraphics[height=0.68\textheight]{figs/sqnr_rounding_sweep.pdf}
+
+    SQNR $77$~dB ($N=12$) down to $43$~dB ($N=2916$); $\approx 4$~dB per doubling of $N$
+\end{frame}
+
+\begin{frame}{Future work}
+    \begin{itemize}
+        \item Twiddle storage reduction: group sizes by divisibility
+        \begin{itemize}
+            \item 53 tables $\rightarrow$ 14 tables in the first slot; $-44\%$ twiddle words overall
+        \end{itemize}
+        \item Hardware digit inversion: ping-pong buffers + permutation LUT generated per configuration
+        \begin{itemize}
+            \item costs about 9 block RAMs -- left to software in this work
+        \end{itemize}
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Conclusion}
+    \begin{itemize}
+        \item Run-time reconfigurable mixed-radix FFT core: all 53 5G NR sizes, one datapath
+        \item One sample per clock cycle at 131.6~MHz on a low-cost Zynq-7000
+        \item Design decisions driven by FPGA primitives (block RAM word, DSP48E1 ports)
+        \item Bit-exact Python model used for format selection, SQNR evaluation and verification
+    \end{itemize}
+\end{frame}
+
+\begin{frame}
+    \centering
+    \Huge Thank you!\\[2ex]
+    \Large Questions?
+\end{frame}
+
+\end{document}

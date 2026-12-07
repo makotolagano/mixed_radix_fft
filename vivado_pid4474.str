@@ -1,0 +1,300 @@
+/*
+
+Xilinx Vivado v2022.2 (64-bit) [Major: 2022, Minor: 2]
+SW Build: 3671981 on Fri Oct 14 04:59:54 MDT 2022
+IP Build: 3669848 on Fri Oct 14 08:30:02 MDT 2022
+
+Process ID (PID): 4474
+License: Customer
+Mode: GUI Mode
+
+Current time: 	Mon Dec 07 16:42:55 CET 2026
+Time zone: 	Central European Standard Time (Europe/Belgrade)
+
+OS: NAME="Manjaro Linux"
+OS Version: 6.18.63-3-MANJARO
+OS Architecture: amd64
+Available processors (cores): 16
+
+Display: 1
+Screen size: 1920x1080
+Screen resolution (DPI): 100
+Available screens: 1
+Default font: family=Dialog,name=Dialog,style=plain,size=12
+Scale size: 12
+
+Java version: 	11.0.11 64-bit
+Java home: 	/home/makotolagano/Tools/Xilinx/Vivado/2022.2/tps/lnx64/jre11.0.11_9
+Java executable: 	/home/makotolagano/Tools/Xilinx/Vivado/2022.2/tps/lnx64/jre11.0.11_9/bin/java
+Java arguments: 	[-Dsun.java2d.pmoffscreen=false, -Dhttps.protocols=TLSv1,TLSv1.1,TLSv1.2, -Dsun.java2d.xrender=false, -Djdk.gtk.version=2, -Dsun.java2d.uiScale.enabled=false, -Xverify:none, -Dswing.aatext=true, -XX:-UsePerfData, -Djdk.map.althashing.threshold=512, -XX:StringTableSize=4072, --add-opens=java.desktop/com.sun.awt=ALL-UNNAMED, --add-opens=java.desktop/javax.swing.plaf.synth=ALL-UNNAMED, --add-opens=java.base/java.nio=ALL-UNNAMED, --add-opens=java.desktop/sun.swing=ALL-UNNAMED, --add-opens=java.desktop/javax.swing=ALL-UNNAMED, --add-opens=java.desktop/javax.swing.tree=ALL-UNNAMED, --add-opens=java.desktop/javax.swing.plaf.basic=ALL-UNNAMED, --add-opens=java.desktop/javax.swing.plaf.synth=ALL-UNNAMED, --add-opens=java.desktop/javax.swing.plaf.basic=ALL-UNNAMED, --add-opens=java.desktop/javax.swing=ALL-UNNAMED, --add-opens=java.desktop/javax.swing.tree=ALL-UNNAMED, --add-opens=java.desktop/java.awt.event=ALL-UNNAMED, --add-exports=java.desktop/javax.swing.plaf.synth=ALL-UNNAMED, --add-exports=java.base/java.nio=ALL-UNNAMED, --add-exports=java.desktop/sun.swing=ALL-UNNAMED, --add-exports=java.desktop/javax.swing=ALL-UNNAMED, --add-exports=java.desktop/javax.swing.tree=ALL-UNNAMED, --add-exports=java.desktop/javax.swing.plaf.basic=ALL-UNNAMED, --add-exports=java.desktop/sun.swing=ALL-UNNAMED, --add-exports=java.desktop/sun.swing.table=ALL-UNNAMED, --add-exports=java.desktop/sun.swing.plaf.synth=ALL-UNNAMED, --add-exports=java.desktop/sun.awt.shell=ALL-UNNAMED, --add-exports=java.base/sun.security.action=ALL-UNNAMED, --add-exports=java.desktop/sun.font=ALL-UNNAMED, --add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED, -XX:NewSize=60m, -XX:MaxNewSize=60m, -Xms256m, -Xmx3072m, -Xss5m, -Xrs]
+Java initial memory (-Xms): 	256 MB
+Java maximum memory (-Xmx):	 3 GB
+
+
+User name: 	makotolagano
+User home directory: /home/makotolagano
+User working directory: /home/makotolagano/Faks/claude_ws/mixed_radix_fft
+User country: 	US
+User language: 	en
+User locale: 	en_US
+
+RDI_BASEROOT: /home/makotolagano/Tools/Xilinx/Vivado
+HDI_APPROOT: /home/makotolagano/Tools/Xilinx/Vivado/2022.2
+RDI_DATADIR: /home/makotolagano/Tools/Xilinx/Vivado/2022.2/data
+RDI_BINDIR: /home/makotolagano/Tools/Xilinx/Vivado/2022.2/bin
+
+Vivado preferences file: /home/makotolagano/.Xilinx/Vivado/2022.2/vivado.xml
+Vivado preferences directory: /home/makotolagano/.Xilinx/Vivado/2022.2/
+Vivado layouts directory: /home/makotolagano/.Xilinx/Vivado/2022.2/data/layouts
+PlanAhead jar file: 	/home/makotolagano/Tools/Xilinx/Vivado/2022.2/lib/classes/planAhead.jar
+Vivado log file: 	/home/makotolagano/Faks/claude_ws/mixed_radix_fft/vivado.log
+Vivado journal file: 	/home/makotolagano/Faks/claude_ws/mixed_radix_fft/vivado.jou
+Engine tmp dir: 	./.Xil/Vivado-4474-zola-pc
+
+Xilinx Environment Variables
+----------------------------
+RDI_APPROOT: /home/makotolagano/Tools/Xilinx/Vivado/2022.2
+RDI_BASEROOT: /home/makotolagano/Tools/Xilinx/Vivado
+RDI_BINROOT: /home/makotolagano/Tools/Xilinx/Vivado/2022.2/bin
+RDI_BUILD: yes
+RDI_DATADIR: /home/makotolagano/Tools/Xilinx/Vivado/2022.2/data
+RDI_INSTALLROOT: /home/makotolagano/Tools/Xilinx
+RDI_INSTALLVER: 2022.2
+RDI_JAVA_PLATFORM: 
+RDI_JAVA_VERSION: 11.0.11_9
+RDI_LIBDIR: /home/makotolagano/Tools/Xilinx/Vivado/2022.2/lib/lnx64.o/Default:/home/makotolagano/Tools/Xilinx/Vivado/2022.2/lib/lnx64.o
+RDI_OPT_EXT: .o
+RDI_PATCHROOT: 
+RDI_PLATFORM: lnx64
+RDI_PREPEND_PATH: /home/makotolagano/Tools/Xilinx/Vitis/2022.2/bin:/home/makotolagano/Tools/Xilinx/Vivado/2022.2/ids_lite/ISE/bin/lin64
+RDI_PROG: /home/makotolagano/Tools/Xilinx/Vivado/2022.2/bin/unwrapped/lnx64.o/vivado
+RDI_TPS_ROOT: /home/makotolagano/Tools/Xilinx/Vivado/2022.2/tps/lnx64
+RDI_USE_JDK11: True
+XILINX: /home/makotolagano/Tools/Xilinx/Vivado/2022.2/ids_lite/ISE
+XILINX_DSP: /home/makotolagano/Tools/Xilinx/Vivado/2022.2/ids_lite/ISE
+XILINX_HLS: /home/makotolagano/Tools/Xilinx/Vitis_HLS/2022.2
+XILINX_PLANAHEAD: /home/makotolagano/Tools/Xilinx/Vivado/2022.2
+XILINX_SDK: /home/makotolagano/Tools/Xilinx/Vitis/2022.2
+XILINX_VITIS: /home/makotolagano/Tools/Xilinx/Vitis/2022.2
+XILINX_VIVADO: /home/makotolagano/Tools/Xilinx/Vivado/2022.2
+XILINX_VIVADO_HLS: /home/makotolagano/Tools/Xilinx/Vivado/2022.2
+_JAVA_AWT_WM_NONREPARENTING: 1
+
+
+GUI allocated memory:	256 MB
+GUI max memory:		3,072 MB
+Engine allocated memory: 1,121 MB
+
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+*/
+
+// TclEventType: START_GUI
+// Tcl Message: start_gui 
+// HMemoryUtils.trashcanNow. Engine heap size: 1,126 MB. GUI used memory: 57 MB. Current time: 12/7/26, 4:42:56 PM CET
+selectButton(PAResourceEtoH.GettingStartedView_CREATE_NEW_PROJECT, "Create Project"); // u
+// Run Command: PAResourceCommand.PACommandNames_NEW_PROJECT
+selectButton("NEXT", "Next >"); // JButton
+selectButton(PAResourceOtoP.ProjectNameChooser_CHOOSE_PROJECT_LOCATION, (String) null); // r
+// Elapsed time: 16 seconds
+setFolderChooser("/home/makotolagano/Faks/claude_ws/mixed_radix_fft/vivado_proj");
+setText(PAResourceOtoP.ProjectNameChooser_PROJECT_NAME, "mr_fft"); // Q
+selectCheckBox(PAResourceOtoP.ProjectNameChooser_CREATE_PROJECT_SUBDIRECTORY, "Create project subdirectory", false); // f: FALSE
+selectButton("NEXT", "Next >"); // JButton
+selectCheckBox(PAResourceItoN.NewProjectWizard_DO_NOT_SPECIFY_SOURCES_AT_THIS_TIME, "Do not specify sources at this time", false); // f: FALSE
+selectButton("NEXT", "Next >"); // JButton
+selectButton(PAResourceQtoS.SrcChooserPanel_ADD_HDL_AND_NETLIST_FILES_TO_YOUR_PROJECT, "Add Files"); // a
+// Elapsed time: 19 seconds
+String[] filenames31467 = {"/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/fifo_fwft.vhd", "/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/fifo_lut.vhd", "/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_cfg_pkg.vhd", "/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_chain.vhd", "/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_control.vhd", "/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_fifo.vhd", "/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_phase_delay_gen.vhd", "/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_pkg.vhd", "/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_preadder.vhd", "/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_rotator.vhd", "/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_scaler.vhd", "/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_stage.vhd", "/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_top.vhd", "/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/mr_fft_top_wrap.vhd", "/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/twiddle_pkg.vhd", "/home/makotolagano/Faks/claude_ws/mixed_radix_fft/rtl/src/twiddle_rom.vhd"};
+setFileChooser(filenames31467);
+// Elapsed time: 11 seconds
+selectButton("NEXT", "Next >"); // JButton
+selectButton("BACK", "< Back"); // JButton
+selectButton("NEXT", "Next >"); // JButton
+// [GUI Memory]: 83 MB (+84480kb) [00:01:25]
+// [Engine Memory]: 1,197 MB (+1103747kb) [00:01:25]
+// [GUI Memory]: 89 MB (+2445kb) [00:01:25]
+// [GUI Memory]: 106 MB (+12583kb) [00:01:25]
+selectButton("NEXT", "Next >"); // JButton
+setText("PAResourceEtoH.FPGAChooser_FPGA_TABLE_SEARCH_FIELD", "xc7z020"); // OverlayTextField
+selectTable(PAResourceEtoH.FPGAChooser_FPGA_TABLE, "xc7z020clg400-1 ; 400 ; 125 ; 53200 ; 106400 ; 140 ; 0 ; 220 ;  ; 32 ;  ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 4 ;  ;  ;  ;  ; 0 ;  ;  ;  ;  ;  ;  ; 0.95 ; 0.95 ; 1.05", 2, "xc7z020clg400-1", 0); // n
+selectButton("NEXT", "Next >"); // JButton
+// TclEventType: DEBUG_PROBE_SET_CHANGE
+// TclEventType: FLOW_ADDED
+// TclEventType: FILE_SET_NEW
+// TclEventType: RUN_ADD
+// TclEventType: RUN_CURRENT
+// TclEventType: PROJECT_DASHBOARD_NEW
+// TclEventType: PROJECT_DASHBOARD_GADGET_NEW
+// TclEventType: PROJECT_DASHBOARD_GADGET_CHANGE
+// TclEventType: PROJECT_DASHBOARD_GADGET_NEW
+// TclEventType: PROJECT_DASHBOARD_GADGET_CHANGE
+// TclEventType: PROJECT_DASHBOARD_GADGET_NEW
+// TclEventType: PROJECT_DASHBOARD_GADGET_CHANGE
+// TclEventType: PROJECT_DASHBOARD_GADGET_NEW
+// TclEventType: PROJECT_DASHBOARD_GADGET_CHANGE
+// TclEventType: PROJECT_DASHBOARD_GADGET_NEW
+// TclEventType: PROJECT_DASHBOARD_GADGET_CHANGE
+// TclEventType: PROJECT_DASHBOARD_GADGET_NEW
+// TclEventType: PROJECT_DASHBOARD_GADGET_CHANGE
+// TclEventType: PROJECT_NEW
+// [Engine Memory]: 1,292 MB (+37089kb) [00:01:38]
+// TclEventType: FILE_SET_OPTIONS_CHANGE
+// Tcl Message: create_project mr_fft /home/makotolagano/Faks/claude_ws/mixed_radix_fft/vivado_proj -part xc7z020clg400-1 
+// Tcl Message: INFO: [IP_Flow 19-234] Refreshing IP repositories INFO: [IP_Flow 19-1704] No user IP repositories specified INFO: [IP_Flow 19-2313] Loaded Vivado IP repository '/home/makotolagano/Tools/Xilinx/Vivado/2022.2/data/ip'. 
+// TclEventType: FILE_SET_OPTIONS_CHANGE
+// TclEventType: PROJECT_CHANGE
+// Tcl Message: set_property target_language VHDL [current_project] 
+// TclEventType: FILE_SET_CHANGE
+selectButton("FINISH", "Finish"); // JButton
+// 'g' command handler elapsed time: 89 seconds
+dismissDialog("Create Project"); // bq
+dismissDialog("New Project"); // f
+// HMemoryUtils.trashcanNow. Engine heap size: 1,321 MB. GUI used memory: 67 MB. Current time: 12/7/26, 4:44:31 PM CET
+// TclEventType: FILE_SET_CHANGE
+// TclEventType: DG_GRAPH_STALE
+// TclEventType: FILE_SET_CHANGE
+// TclEventType: DG_GRAPH_STALE
+// Tcl Message: update_compile_order -fileset sources_1 
+// Elapsed time: 10 seconds
+selectTree(PAResourceEtoH.FileSetPanel_FILE_SET_PANEL_TREE, "[root, Design Sources, mr_fft_top_wrap(rtl) (mr_fft_top_wrap.vhd)]", 1, true); // D - Node
+// [GUI Memory]: 126 MB (+15028kb) [00:01:52]
+expandTree(PAResourceEtoH.FileSetPanel_FILE_SET_PANEL_TREE, "[root, Design Sources, mr_fft_top_wrap(rtl) (mr_fft_top_wrap.vhd)]", 1); // D
+// Elapsed time: 63 seconds
+selectTab((HResource) null, (HResource) null, "Tcl Console", 0); // aa
+setText(RDIResource.CommandsInput_TYPE_TCL_COMMAND_HERE, "set_property file_type {VHDL 2008} [get_files -filter {FILE_TYPE == VHDL}]", true); // h.a
+// Tcl Command: 'set_property file_type {VHDL 2008} [get_files -filter {FILE_TYPE == VHDL}]'
+// Tcl Command: 'set_property file_type {VHDL 2008} [get_files -filter {FILE_TYPE == VHDL}]'
+// TclEventType: FILE_SET_CHANGE
+// Tcl Message: set_property file_type {VHDL 2008} [get_files -filter {FILE_TYPE == VHDL}] 
+// [Engine Memory]: 1,359 MB (+2543kb) [00:03:05]
+// HMemoryUtils.trashcanNow. Engine heap size: 1,359 MB. GUI used memory: 69 MB. Current time: 12/7/26, 4:45:56 PM CET
+selectTree(PAResourceEtoH.FileSetPanel_FILE_SET_PANEL_TREE, "[root, Design Sources, mr_fft_top_wrap(rtl) (mr_fft_top_wrap.vhd)]", 1, true); // D - Node
+selectTree(PAResourceEtoH.FileSetPanel_FILE_SET_PANEL_TREE, "[root, Design Sources, mr_fft_top_wrap(rtl) (mr_fft_top_wrap.vhd), mr_fft_top_inst : mr_fft_top(rtl) (mr_fft_top.vhd)]", 2, true); // D - Node
+expandTree(PAResourceEtoH.FileSetPanel_FILE_SET_PANEL_TREE, "[root, Design Sources, mr_fft_top_wrap(rtl) (mr_fft_top_wrap.vhd), mr_fft_top_inst : mr_fft_top(rtl) (mr_fft_top.vhd)]", 2); // D
+expandTree(PAResourceEtoH.FileSetPanel_FILE_SET_PANEL_TREE, "[root, Design Sources, mr_fft_top_wrap(rtl) (mr_fft_top_wrap.vhd), mr_fft_top_inst : mr_fft_top(rtl) (mr_fft_top.vhd), SCALER_INST : mr_fft_scaler(rtl) (mr_fft_scaler.vhd)]", 4); // D
+expandTree(PAResourceEtoH.FileSetPanel_FILE_SET_PANEL_TREE, "[root, Design Sources, mr_fft_top_wrap(rtl) (mr_fft_top_wrap.vhd), mr_fft_top_inst : mr_fft_top(rtl) (mr_fft_top.vhd), SCALER_INST : mr_fft_scaler(rtl) (mr_fft_scaler.vhd), SKID_INST : mr_fft_fifo(rtl) (mr_fft_fifo.vhd)]", 5); // D
+collapseTree(PAResourceEtoH.FileSetPanel_FILE_SET_PANEL_TREE, "[root, Design Sources, mr_fft_top_wrap(rtl) (mr_fft_top_wrap.vhd), mr_fft_top_inst : mr_fft_top(rtl) (mr_fft_top.vhd), SCALER_INST : mr_fft_scaler(rtl) (mr_fft_scaler.vhd), SKID_INST : mr_fft_fifo(rtl) (mr_fft_fifo.vhd)]", 5); // D
+expandTree(PAResourceEtoH.FileSetPanel_FILE_SET_PANEL_TREE, "[root, Design Sources, mr_fft_top_wrap(rtl) (mr_fft_top_wrap.vhd), mr_fft_top_inst : mr_fft_top(rtl) (mr_fft_top.vhd), CHAIN_INST : mr_fft_chain(rtl) (mr_fft_chain.vhd)]", 3); // D
+expandTree(PAResourceEtoH.FileSetPanel_FILE_SET_PANEL_TREE, "[root, Design Sources, mr_fft_top_wrap(rtl) (mr_fft_top_wrap.vhd), mr_fft_top_inst : mr_fft_top(rtl) (mr_fft_top.vhd), CHAIN_INST : mr_fft_chain(rtl) (mr_fft_chain.vhd), GEN_SLOTS[9].GEN_STAGE_LUT_ROM.STAGE_INST : mr_fft_stage(rtl) (mr_fft_stage.vhd)]", 13); // D
+selectTree(PAResourceEtoH.FileSetPanel_FILE_SET_PANEL_TREE, "[root, Design Sources, mr_fft_top_wrap(rtl) (mr_fft_top_wrap.vhd), mr_fft_top_inst : mr_fft_top(rtl) (mr_fft_top.vhd), CHAIN_INST : mr_fft_chain(rtl) (mr_fft_chain.vhd), GEN_SLOTS[9].GEN_STAGE_LUT_ROM.STAGE_INST : mr_fft_stage(rtl) (mr_fft_stage.vhd), GEN_ROT_MULT.ROTATOR_INST : mr_fft_rotator(rtl) (mr_fft_rotator.vhd)]", 14, false); // D
+selectTree(PAResourceEtoH.FileSetPanel_FILE_SET_PANEL_TREE, "[root, Design Sources, mr_fft_top_wrap(rtl) (mr_fft_top_wrap.vhd), mr_fft_top_inst : mr_fft_top(rtl) (mr_fft_top.vhd), CHAIN_INST : mr_fft_chain(rtl) (mr_fft_chain.vhd), GEN_SLOTS[9].GEN_STAGE_LUT_ROM.STAGE_INST : mr_fft_stage(rtl) (mr_fft_stage.vhd), SKID_INST : mr_fft_fifo(rtl) (mr_fft_fifo.vhd)]", 15, true); // D - Node
+selectTree(PAResourceEtoH.FileSetPanel_FILE_SET_PANEL_TREE, "[root, Design Sources, mr_fft_top_wrap(rtl) (mr_fft_top_wrap.vhd)]", 1, true); // D - Node
+// Elapsed time: 57 seconds
+setText(RDIResource.CommandsInput_TYPE_TCL_COMMAND_HERE, "set_property -name {STEPS.SYNTH_DESIGN.ARGS.MORE OPTIONS} -value {-mode out_of_context} -objects [get_runs synth_1]", true); // h.a
+// Tcl Command: 'set_property -name {STEPS.SYNTH_DESIGN.ARGS.MORE OPTIONS} -value {-mode out_of_context} -objects [get_runs synth_1]'
+// Tcl Command: 'set_property -name {STEPS.SYNTH_DESIGN.ARGS.MORE OPTIONS} -value {-mode out_of_context} -objects [get_runs synth_1]'
+// TclEventType: RUN_MODIFY
+// TclEventType: RUN_OPTIONS_MODIFIED
+// Tcl Message: set_property -name {STEPS.SYNTH_DESIGN.ARGS.MORE OPTIONS} -value {-mode out_of_context} -objects [get_runs synth_1] 
+selectTree(PAResourceEtoH.FlowNavigatorTreePanel_FLOW_NAVIGATOR_TREE, "[, Synthesis]", 13, true, false, false, false, true, false); // f - Popup Trigger - Node
+selectMenuItem(PAResourceCommand.PACommandNames_SYNTH_SETTINGS, "Synthesis Settings..."); // ao
+// Run Command: PAResourceCommand.PACommandNames_SYNTH_SETTINGS
+// Tcl Command: 'rdi::info_commands {device::*}'
+// Tcl Command: 'rdi::info_commands {debug::*}'
+// Tcl Command: 'rdi::info_commands {*}'
+selectButton(RDIResource.BaseDialog_CANCEL, "Cancel"); // a
+dismissDialog("Settings"); // d
+selectTree(PAResourceEtoH.FlowNavigatorTreePanel_FLOW_NAVIGATOR_TREE, "[, Synthesis, Run Synthesis]", 14, false); // f
+// Run Command: PAResourceCommand.PACommandNames_RUN_SYNTHESIS
+selectButton(RDIResource.BaseDialog_OK, "OK"); // a
+dismissDialog("Launch Runs"); // f
+// TclEventType: RUN_LAUNCH
+// TclEventType: RUN_MODIFY
+// TclEventType: RUN_STATUS_CHANGE
+// Tcl Message: launch_runs synth_1 -jobs 14 
+// Tcl Message: [Mon Dec  7 16:47:21 2026] Launched synth_1... Run output will be captured here: /home/makotolagano/Faks/claude_ws/mixed_radix_fft/vivado_proj/mr_fft.runs/synth_1/runme.log 
+// 'i' command handler elapsed time: 4 seconds
+dismissDialog("Starting Design Runs"); // bq
+// TclEventType: RUN_STATUS_CHANGE
+selectTab((HResource) null, (HResource) null, "Design Runs", 4); // aa
+selectTab(PAResourceEtoH.FileSetView_TABBED_PANE, (HResource) null, "Libraries", 1); // g
+selectTree(PAResourceEtoH.FileSetPanel_FILE_SET_PANEL_TREE, "[root, Constraints, constrs_1]", 2, false); // D
+// [GUI Memory]: 144 MB (+12503kb) [00:05:37]
+// Elapsed time: 60 seconds
+selectTab(PAResourceEtoH.FileSetView_TABBED_PANE, (HResource) null, "Hierarchy", 0); // g
+selectButton(PAResourceCommand.PACommandNames_ADD_SOURCES, "Sources_add_sources"); // B
+// Run Command: PAResourceCommand.PACommandNames_ADD_SOURCES
+selectRadioButton(PAResourceAtoD.AddSrcWizard_SPECIFY_SIMULATION_SPECIFIC_HDL_FILES, "Add or create simulation sources"); // a
+selectRadioButton(PAResourceAtoD.AddSrcWizard_SPECIFY_HDL_NETLIST_BLOCK_DESIGN, "Add or create design sources"); // a
+selectRadioButton(PAResourceAtoD.AddSrcWizard_SPECIFY_OR_CREATE_CONSTRAINT_FILES, "Add or create constraints"); // a
+selectButton("NEXT", "Next >"); // JButton
+selectButton(PAResourceAtoD.ConstraintsChooserPanel_CREATE_FILE, "Create File"); // a
+// Tcl Command: 'file mkdir /home/makotolagano/Faks/claude_ws/mixed_radix_fft/vivado_proj/mr_fft.srcs/constrs_1'
+// Tcl Message: file mkdir /home/makotolagano/Faks/claude_ws/mixed_radix_fft/vivado_proj/mr_fft.srcs/constrs_1 
+setText(PAResourceAtoD.CreateConstraintsFilePanel_FILE_NAME, "clock_constr", true); // Q
+selectButton(RDIResource.BaseDialog_OK, "OK"); // a
+dismissDialog("Create Constraints File"); // u
+selectButton("FINISH", "Finish"); // JButton
+// 'f' command handler elapsed time: 11 seconds
+// Tcl Command: 'file mkdir /home/makotolagano/Faks/claude_ws/mixed_radix_fft/vivado_proj/mr_fft.srcs/constrs_1/new'
+dismissDialog("Add Sources"); // c
+// Tcl Message: file mkdir /home/makotolagano/Faks/claude_ws/mixed_radix_fft/vivado_proj/mr_fft.srcs/constrs_1/new 
+// Tcl Message: close [ open /home/makotolagano/Faks/claude_ws/mixed_radix_fft/vivado_proj/mr_fft.srcs/constrs_1/new/clock_constr.xdc w ] 
+// TclEventType: FILE_SET_CHANGE
+// Tcl Message: add_files -fileset constrs_1 /home/makotolagano/Faks/claude_ws/mixed_radix_fft/vivado_proj/mr_fft.srcs/constrs_1/new/clock_constr.xdc 
+// HMemoryUtils.trashcanNow. Engine heap size: 1,379 MB. GUI used memory: 89 MB. Current time: 12/7/26, 4:48:46 PM CET
+// TclEventType: RUN_COMPLETED
+// TclEventType: RUN_STATUS_CHANGE
+// TclEventType: RUN_STEP_COMPLETED
+collapseTree(PAResourceEtoH.FileSetPanel_FILE_SET_PANEL_TREE, "[root, Design Sources, mr_fft_top_wrap(rtl) (mr_fft_top_wrap.vhd)]", 1); // D
+selectButton(RDIResource.BaseDialog_CANCEL, "Cancel"); // a
+dismissDialog("Synthesis Completed"); // S.a
+selectTreeTableHeader(PAResourceEtoH.ExpRunTreePanel_EXP_RUN_TREE_TABLE, "LUT", 14); // ao
+selectTreeTableHeader(PAResourceEtoH.ExpRunTreePanel_EXP_RUN_TREE_TABLE, "FF", 15); // ao
+selectTreeTableHeader(PAResourceEtoH.ExpRunTreePanel_EXP_RUN_TREE_TABLE, "BRAM", 16); // ao
+expandTree(PAResourceEtoH.FileSetPanel_FILE_SET_PANEL_TREE, "[root, Constraints]", 2); // D
+selectTree(PAResourceEtoH.FileSetPanel_FILE_SET_PANEL_TREE, "[root, Constraints, constrs_1]", 3, true); // D - Node
+selectTree(PAResourceEtoH.FileSetPanel_FILE_SET_PANEL_TREE, "[root, Constraints, constrs_1, clock_constr.xdc]", 4, false); // D
+selectTree(PAResourceEtoH.FileSetPanel_FILE_SET_PANEL_TREE, "[root, Constraints, constrs_1, clock_constr.xdc]", 4, false, false, false, false, false, true); // D - Double Click
+selectCodeEditor("clock_constr.xdc", 75, 84); // ac
+typeControlKey((HResource) null, "clock_constr.xdc", 'v'); // ac
+// TclEventType: FILE_SET_CHANGE
+selectTree(PAResourceEtoH.FlowNavigatorTreePanel_FLOW_NAVIGATOR_TREE, "[, Implementation, Run Implementation]", 17, false); // f
+// Run Command: PAResourceCommand.PACommandNames_RUN_IMPLEMENTATION
+// TclEventType: RUN_MODIFY
+// TclEventType: RUN_RESET
+// TclEventType: FILE_SET_CHANGE
+// TclEventType: RUN_RESET
+// TclEventType: RUN_STATUS_CHANGE
+// TclEventType: RUN_RESET
+// TclEventType: RUN_MODIFY
+// Tcl Message: reset_run synth_1 
+// Tcl Message: INFO: [Project 1-1160] Copying file /home/makotolagano/Faks/claude_ws/mixed_radix_fft/vivado_proj/mr_fft.runs/synth_1/mr_fft_top_wrap.dcp to /home/makotolagano/Faks/claude_ws/mixed_radix_fft/vivado_proj/mr_fft.srcs/utils_1/imports/synth_1 and adding it to utils fileset 
+selectButton(RDIResource.BaseDialog_OK, "OK"); // a
+dismissDialog("Launch Runs"); // f
+// TclEventType: RUN_LAUNCH
+// TclEventType: RUN_MODIFY
+// TclEventType: RUN_STATUS_CHANGE
+// TclEventType: RUN_MODIFY
+// Tcl Message: launch_runs impl_1 -jobs 14 
+// Tcl Message: [Mon Dec  7 16:49:13 2026] Launched synth_1... Run output will be captured here: /home/makotolagano/Faks/claude_ws/mixed_radix_fft/vivado_proj/mr_fft.runs/synth_1/runme.log [Mon Dec  7 16:49:13 2026] Launched impl_1... Run output will be captured here: /home/makotolagano/Faks/claude_ws/mixed_radix_fft/vivado_proj/mr_fft.runs/impl_1/runme.log 
+dismissDialog("Starting Design Runs"); // bq
+// TclEventType: RUN_STATUS_CHANGE
+// TclEventType: RUN_COMPLETED
+// TclEventType: RUN_STATUS_CHANGE
+// TclEventType: RUN_STEP_COMPLETED
+// TclEventType: RUN_STATUS_CHANGE
+// TclEventType: RUN_STEP_COMPLETED
+// Elapsed time: 106 seconds
+selectTab("PlanAheadTabBaseWorkspace_JideTabbedPane", (HResource) null, "Project Summary", 0); // o
+selectTab(PAResourceOtoP.ProjectSummaryUtilizationPanel_PROJECT_SUMMARY_UTILIZATION_PANEL_TABBED, PAResourceOtoP.ProjectSummaryUtilizationPanel_TABLE, "Table", 1); // e
+selectTab(PAResourceOtoP.ProjectSummaryUtilizationGadget_PROJECT_SUMMARY_UTILIZATION_GADGET_TABBED, PAResourceOtoP.ProjectSummaryUtilizationGadget_POST_IMPLEMENTATION, "Post-Implementation", 1); // b
+selectTab(PAResourceOtoP.ProjectSummaryUtilizationGadget_PROJECT_SUMMARY_UTILIZATION_GADGET_TABBED, PAResourceOtoP.ProjectSummaryUtilizationGadget_POST_SYNTHESIS, "Post-Synthesis", 0); // b
+// TclEventType: RUN_COMPLETED
+// TclEventType: RUN_STATUS_CHANGE
+// TclEventType: RUN_STEP_COMPLETED
+// Elapsed time: 66 seconds
+selectButton(RDIResource.BaseDialog_CANCEL, "Cancel"); // a
+dismissDialog("Implementation Completed"); // S.a
+selectTab(PAResourceOtoP.ProjectSummaryUtilizationGadget_PROJECT_SUMMARY_UTILIZATION_GADGET_TABBED, PAResourceOtoP.ProjectSummaryUtilizationGadget_POST_SYNTHESIS, "Post-Synthesis", 0); // b
+selectTab(PAResourceOtoP.ProjectSummaryUtilizationGadget_PROJECT_SUMMARY_UTILIZATION_GADGET_TABBED, PAResourceOtoP.ProjectSummaryUtilizationGadget_POST_IMPLEMENTATION, "Post-Implementation", 1); // b
+selectTab(PAResourceOtoP.ProjectSummaryUtilizationGadget_PROJECT_SUMMARY_UTILIZATION_GADGET_TABBED, PAResourceOtoP.ProjectSummaryUtilizationGadget_POST_SYNTHESIS, "Post-Synthesis", 0); // b
+selectTab(PAResourceOtoP.ProjectSummaryUtilizationGadget_PROJECT_SUMMARY_UTILIZATION_GADGET_TABBED, PAResourceOtoP.ProjectSummaryUtilizationGadget_POST_IMPLEMENTATION, "Post-Implementation", 1); // b
+selectTab(PAResourceOtoP.ProjectSummaryUtilizationGadget_PROJECT_SUMMARY_UTILIZATION_GADGET_TABBED, PAResourceOtoP.ProjectSummaryUtilizationGadget_POST_SYNTHESIS, "Post-Synthesis", 0); // b
+selectTab(PAResourceOtoP.ProjectSummaryUtilizationGadget_PROJECT_SUMMARY_UTILIZATION_GADGET_TABBED, PAResourceOtoP.ProjectSummaryUtilizationGadget_POST_IMPLEMENTATION, "Post-Implementation", 1); // b
+// [GUI Memory]: 152 MB (+1407kb) [00:09:52]
+// Elapsed time: 138 seconds
+selectTab("PlanAheadTabBaseWorkspace_JideTabbedPane", (HResource) null, "clock_constr.xdc", 1); // o
+selectCodeEditor("clock_constr.xdc", 265, 2); // ac
+// HMemoryUtils.trashcanNow. Engine heap size: 1,389 MB. GUI used memory: 94 MB. Current time: 12/7/26, 5:18:46 PM CET

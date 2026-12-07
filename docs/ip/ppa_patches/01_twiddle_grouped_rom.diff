@@ -1,0 +1,567 @@
+diff --git a/rtl/src/mr_fft_stage.vhd b/rtl/src/mr_fft_stage.vhd
+--- a/rtl/src/mr_fft_stage.vhd	2026-12-07 12:41:57
++++ b/rtl/src/mr_fft_stage.vhd	2026-12-07 12:41:57
+@@ -7,6 +7,7 @@
+ -- Custom packages
+ library work;
+ use work.mr_fft_pkg.all;
++use work.twiddle_pkg.all;
+ 
+ 
+ entity mr_fft_stage is
+@@ -73,7 +74,11 @@
+ 
+   -- rotator: twiddle exponent range
+   constant C_MAX_SIZE : natural := get_max_size(G_CONFIGS);
+-  constant C_TW_K_W   : natural := clogb2(C_MAX_SIZE);
++  -- grouped twiddle tables: exponent runs in the master domain (k * V/N)
++  constant C_TW_MAX   : natural := f_grp_max_v(G_CONFIGS);
++  constant C_TW_K_W   : natural := clogb2(C_TW_MAX);
++  constant C_TW_STRIDE : t_natarr := f_grp_stride(G_CONFIGS);
++  constant C_TW_MAX_ST : natural := f_grp_max_stride(G_CONFIGS);
+   -- output skid: the credit counts everything in flight through the rotator
+   constant C_SKID_DEPTH : natural := C_TW_LAT + C_ROT_LAT + 4;
+ 
+@@ -178,7 +183,8 @@
+   -- the word is delayed C_TW_LAT cycles to meet the twiddle
+   signal rot_beat    : std_logic;
+   signal rot_word    : t_cmplx;
+-  signal rot_exp     : integer range 0 to C_MAX_SIZE - 1;
++  signal rot_exp     : integer range 0 to C_TW_MAX - 1;
++  signal tw_stride   : natural range 0 to C_TW_MAX_ST;
+   signal rot_exp_slv : std_logic_vector(C_TW_K_W - 1 downto 0);
+   signal rot_out_valid : std_logic;
+   signal rot_out_data  : t_cmplx;
+@@ -306,7 +312,7 @@
+     signal res_head_valid : std_logic;
+     signal res_head_word  : t_cmplx;
+     -- twiddle exponent p*k for arm p, position k. restarts at every block, never exceeds size.
+-    signal tw_exp : integer range 0 to C_MAX_SIZE - 1;
++    signal tw_exp : integer range 0 to C_TW_MAX - 1;
+   begin
+ 
+     -- output counters walk all radix result blocks
+@@ -363,7 +369,7 @@
+             if unsigned(out_delay_cnt) = delay_last_r then
+               tw_exp <= 0;   -- block boundary, restart at W^0
+             else
+-              tw_exp <= tw_exp + to_integer(unsigned(out_phase));
++              tw_exp <= tw_exp + to_integer(unsigned(out_phase)) * tw_stride;
+             end if;
+           end if;
+         end if;
+@@ -438,7 +444,7 @@
+   GEN_FLOW_RADIX2: if G_CAPABILITY = 0 generate
+     signal pending : std_logic;   -- X1 block stored and not yet drained
+     -- twiddle exponent for the X1 block, steps of 1
+-    signal tw_exp  : integer range 0 to C_MAX_SIZE - 1;
++    signal tw_exp  : integer range 0 to C_TW_MAX - 1;
+   begin
+ 
+     -- output counters walk the stored X1 block
+@@ -462,7 +468,7 @@
+             if unsigned(out_delay_cnt) = delay_last_r then
+               tw_exp <= 0;   -- block boundary, restart at W^0
+             else
+-              tw_exp <= tw_exp + 1;
++              tw_exp <= tw_exp + tw_stride;
+             end if;
+           end if;
+         end if;
+@@ -669,6 +675,14 @@
+     end if;
+   end process PROC_CONFIG_REG;
+ 
++  -- twiddle stride of the selected config (quasi-static)
++  PROC_TW_STRIDE: process(i_clk)
++  begin
++    if rising_edge(i_clk) then
++      tw_stride <= C_TW_STRIDE(G_CONFIGS'low + cfg_idx);
++    end if;
++  end process PROC_TW_STRIDE;
++
+   -- clamp defends against an out of range sel
+   cfg_idx      <= minimum(to_integer(unsigned(config_sel)), C_NUM_CFGS - 1);
+ 
+@@ -743,7 +757,8 @@
+         K_WIDTH => C_TW_K_W,
+         REGISTERED => true,
+         G_OUTPUT_REG => C_TW_OUT_REG,
+-        G_ROM_STYLE => G_TWIDDLE_ROM_STYLE
++        G_ROM_STYLE => G_TWIDDLE_ROM_STYLE,
++        G_PRESCALED => true
+       )
+       port map (
+         i_clk => i_clk,
+diff --git a/rtl/src/twiddle_pkg.vhd b/rtl/src/twiddle_pkg.vhd
+--- a/rtl/src/twiddle_pkg.vhd	2026-12-07 12:41:57
++++ b/rtl/src/twiddle_pkg.vhd	2026-12-07 12:41:57
+@@ -32,6 +32,20 @@
+     -- true when an earlier entry of cfgs has the same size as entry i
+     function f_is_repeat(cfgs : t_config_arr; i : natural) return boolean;
+ 
++    -- grouped (master) tables: one octant table per divisibility-maximal size.
++    -- every config reads the table of a master size M with N | M at stride
++    -- s = V/N, V = lcm(M, 4) (virtual octant size, so every table is level 3).
++    function f_grp_v(N : natural) return natural;                 -- lcm(N, 4)
++    function f_grp_is_master(cfgs : t_config_arr; i : natural) return boolean;
++    function f_grp_master(cfgs : t_config_arr; i : natural) return natural;  -- index of master entry
++    function f_grp_len(cfgs : t_config_arr) return natural;
++    function f_grp_rom(cfgs : t_config_arr) return t_slv_rom;
++    function f_grp_base(cfgs : t_config_arr) return t_natarr;     -- base of the master table
++    function f_grp_vn(cfgs : t_config_arr) return t_natarr;       -- V of the master table
++    function f_grp_stride(cfgs : t_config_arr) return t_natarr;   -- V / N
++    function f_grp_max_v(cfgs : t_config_arr) return natural;
++    function f_grp_max_stride(cfgs : t_config_arr) return natural;
++
+ end package twiddle_pkg;
+ 
+ 
+@@ -138,6 +152,117 @@
+     begin
+         while v < n loop v := v * 2; r := r + 1; end loop;
+         return r;
++    end function;
++
++    function f_grp_v(N : natural) return natural is
++    begin
++        if    N mod 4 = 0 then return N;
++        elsif N mod 2 = 0 then return 2 * N;
++        else                   return 4 * N;
++        end if;
++    end function;
++
++    -- first entry of a size that divides no other (larger) size of the table
++    function f_grp_is_master(cfgs : t_config_arr; i : natural) return boolean is
++    begin
++        if f_is_repeat(cfgs, i) then
++            return false;
++        end if;
++        for j in cfgs'range loop
++            if cfgs(j).size /= cfgs(i).size and cfgs(j).size mod cfgs(i).size = 0 then
++                return false;
++            end if;
++        end loop;
++        return true;
++    end function;
++
++    function f_grp_master(cfgs : t_config_arr; i : natural) return natural is
++    begin
++        for j in cfgs'range loop
++            if f_grp_is_master(cfgs, j) and cfgs(j).size mod cfgs(i).size = 0 then
++                return j;
++            end if;
++        end loop;
++        return i;   -- not reached
++    end function;
++
++    function f_grp_len(cfgs : t_config_arr) return natural is
++        variable s : natural := 0;
++    begin
++        for i in cfgs'range loop
++            if f_grp_is_master(cfgs, i) then
++                s := s + f_grp_v(cfgs(i).size) / 8 + 1;
++            end if;
++        end loop;
++        return s;
++    end function;
++
++    function f_grp_rom(cfgs : t_config_arr) return t_slv_rom is
++        variable rom_len: natural := f_grp_len(cfgs);
++        variable rom    : t_slv_rom(0 to rom_len-1);
++        variable idx    : natural := 0;
++        variable V      : natural;
++        variable twiddle_re, twiddle_im : std_logic_vector(c_twiddle_word_w/2-1 downto 0);
++    begin
++        for i in cfgs'range loop
++            next when not f_grp_is_master(cfgs, i);
++            V := f_grp_v(cfgs(i).size);
++            for ni in 0 to V / 8 loop
++                twiddle_re := std_logic_vector(to_signed(integer(round( cos(MATH_2_PI * real(ni) / real(V)) * real(2 ** c_twiddle_frac_width))), c_twiddle_word_w/2));
++                twiddle_im := std_logic_vector(to_signed(integer(round(-sin(MATH_2_PI * real(ni) / real(V)) * real(2 ** c_twiddle_frac_width))), c_twiddle_word_w/2));
++                rom(idx) := twiddle_re & twiddle_im;
++                idx := idx + 1;
++            end loop;
++        end loop;
++        return rom;
++    end function;
++
++    function f_grp_base(cfgs : t_config_arr) return t_natarr is
++        variable mb  : t_natarr(cfgs'range) := (others => 0);
++        variable b   : t_natarr(cfgs'range);
++        variable idx : natural := 0;
++    begin
++        for i in cfgs'range loop
++            if f_grp_is_master(cfgs, i) then
++                mb(i) := idx;
++                idx := idx + f_grp_v(cfgs(i).size) / 8 + 1;
++            end if;
++        end loop;
++        for i in cfgs'range loop
++            b(i) := mb(f_grp_master(cfgs, i));
++        end loop;
++        return b;
++    end function;
++
++    function f_grp_vn(cfgs : t_config_arr) return t_natarr is
++        variable a : t_natarr(cfgs'range);
++    begin
++        for i in cfgs'range loop a(i) := f_grp_v(cfgs(f_grp_master(cfgs, i)).size); end loop;
++        return a;
++    end function;
++
++    function f_grp_stride(cfgs : t_config_arr) return t_natarr is
++        variable a : t_natarr(cfgs'range);
++    begin
++        for i in cfgs'range loop
++            a(i) := f_grp_v(cfgs(f_grp_master(cfgs, i)).size) / cfgs(i).size;
++        end loop;
++        return a;
++    end function;
++
++    function f_grp_max_v(cfgs : t_config_arr) return natural is
++        variable m : natural := 1;
++    begin
++        for i in cfgs'range loop m := maximum(m, f_grp_v(cfgs(i).size)); end loop;
++        return m;
++    end function;
++
++    function f_grp_max_stride(cfgs : t_config_arr) return natural is
++        constant st : t_natarr(cfgs'range) := f_grp_stride(cfgs);
++        variable m  : natural := 1;
++    begin
++        for i in cfgs'range loop m := maximum(m, st(i)); end loop;
++        return m;
+     end function;
+ 
+ end package body twiddle_pkg;
+diff --git a/rtl/src/twiddle_rom.vhd b/rtl/src/twiddle_rom.vhd
+--- a/rtl/src/twiddle_rom.vhd	2026-12-07 12:41:57
++++ b/rtl/src/twiddle_rom.vhd	2026-12-07 12:41:57
+@@ -6,116 +6,96 @@
+ 
+ library work;
+ use work.mr_fft_pkg.all;        -- t_cmplx_twiddle
+-use work.twiddle_pkg.all;   -- t_config_arr, t_coef_rom, f_oct_*
++use work.twiddle_pkg.all;   -- t_config_arr, t_coef_rom, f_grp_*
+ 
+--- Twiddle ROM with octant symmetry.
++-- PROTOTYPE: grouped twiddle ROM.
+ --
+--- one flat ROM holds the reduced twiddle set of every distinct N of the stage,
+--- plus per-config base/N/level tables (all built at elaboration).
+--- the exponent k is folded to a stored index, a conjugate flag and a j^m
+--- unit code, the ROM is read synchronously (block RAM), and the twiddle is
+--- rebuilt with negate/swap muxes. k = 0 gives W = 1.
++-- one octant table per divisibility-maximal size M of the slot (virtual size
++-- V = lcm(M, 4), so every table is an octant table). a config of size N reads
++-- the table of a master with N | M at exponent k*V/N. with G_PRESCALED the
++-- caller already gives k*V/N (stage accumulates with the stride), else the ROM
++-- multiplies (unit TB only).
+ --
+--- pipeline (REGISTERED = true), one fold per cycle:
++-- pipeline (REGISTERED = true), unchanged from the per-N ROM:
+ --   0a conjugate fold, 0b quarter fold, 0c octant fold + base add,
+ --   0d address register, 1 ROM read, 1b optional BRAM output register,
+ --   2 reconstruct. latency 5 (+1 with G_OUTPUT_REG).
+ entity twiddle_rom is
+     generic (
+-        CONFIGS    : t_config_arr;                                -- all (radix,size) configs for this stage
+-        SEL_WIDTH  : natural := 6;                    -- config_sel width (>= clog2(CONFIGS'length))
+-        K_WIDTH    : natural := 12;                    -- k width (>= clog2(max config size))
++        CONFIGS    : t_config_arr;
++        SEL_WIDTH  : natural := 6;
++        K_WIDTH    : natural := 12;                    -- >= clog2(max V)
+         REGISTERED : boolean := true;
+-        -- extra read register, absorbed as the BRAM output register (+1 cycle)
+         G_OUTPUT_REG : boolean := false;
+-        -- rom_style of the table, "block" for the big tables
+-        G_ROM_STYLE : string := "auto"
++        G_ROM_STYLE : string := "auto";
++        G_PRESCALED : boolean := false
+     );
+     port (
+         i_clk        : in  std_logic := '0';
+-        i_config_sel : in  std_logic_vector(SEL_WIDTH-1 downto 0);  -- index into CONFIGS
+-        i_k          : in  std_logic_vector(K_WIDTH-1 downto 0);    -- twiddle exponent (0 .. N-1)
+-        o_twiddle    : out t_cmplx_twiddle          -- reconstructed twiddle (sfixed re/im)
++        i_config_sel : in  std_logic_vector(SEL_WIDTH-1 downto 0);
++        i_k          : in  std_logic_vector(K_WIDTH-1 downto 0);
++        o_twiddle    : out t_cmplx_twiddle
+     );
+ end entity;
+ 
+ architecture rtl of twiddle_rom is
+-    -- packed slv words so the read maps to block RAM. kept in a signal with an
+-    -- initial value, Vivado does not map reads of a constant array onto BRAM.
+-    constant C_ROM_INIT : t_slv_rom := f_oct_rom(CONFIGS);
++    constant C_ROM_INIT : t_slv_rom := f_grp_rom(CONFIGS);
+     signal   rom_mem    : t_slv_rom(C_ROM_INIT'range) := C_ROM_INIT;
+ 
+-attribute rom_style : string;
++    attribute rom_style : string;
+     attribute rom_style of rom_mem : signal is G_ROM_STYLE;
+-    constant C_BASE : t_natarr  := f_oct_base(CONFIGS);
+-    constant C_NN   : t_natarr  := f_oct_N(CONFIGS);
+-    constant C_LVL  : t_natarr  := f_oct_level(CONFIGS);
+-    constant C_WW   : natural    := i_k'length + 3;          -- fold working width (headroom 8*r)
+-    constant C_AW   : natural    := maximum(1, f_clog2b(C_ROM_INIT'length));  -- addr bits
+-    constant C_PW   : natural    := maximum(C_WW, C_AW) + 1; -- addr arithmetic width
++    constant C_BASE : t_natarr  := f_grp_base(CONFIGS);
++    constant C_VV   : t_natarr  := f_grp_vn(CONFIGS);
++    constant C_ST   : t_natarr  := f_grp_stride(CONFIGS);
++    constant C_MAXV : natural   := f_grp_max_v(CONFIGS);
++    constant C_WW   : natural    := maximum(i_k'length, clogb2(C_MAXV)) + 3;
++    constant C_AW   : natural    := maximum(1, f_clog2b(C_ROM_INIT'length));
++    constant C_PW   : natural    := maximum(C_WW, C_AW) + 1;
+     constant C_HI   : integer    := c_twiddle_int_width - 1;
+     constant C_LO   : integer    := -c_twiddle_frac_width;
+-    constant C_CW   : natural    := c_twiddle_int_width + c_twiddle_frac_width;  -- bits per component
++    constant C_CW   : natural    := c_twiddle_int_width + c_twiddle_frac_width;
+ 
+-
+-    -- per-config fold parameters, registered (config_sel is quasi-static)
+     signal base_p          : natural range 0 to C_ROM_INIT'length-1;
+-    signal lvl_p           : natural range 1 to 3;
++    signal st_p            : natural range 0 to C_MAXV;
+     signal n_p, n2_p, n4_p : unsigned(C_WW-1 downto 0);
+     signal n8_p            : unsigned(C_WW-1 downto 0);
+-    signal bn4_p           : unsigned(C_PW-1 downto 0);      -- base + N/4 (octant branch)
++    signal bn4_p           : unsigned(C_PW-1 downto 0);
+ 
+-    -- stage 0a -> 0b
+     signal r1, r1_s    : unsigned(C_WW-1 downto 0);
+     signal conj1, conj1_s : std_logic;
+-
+-    -- stage 0b -> 0c
+     signal r2, r2_s    : unsigned(C_WW-1 downto 0);
+     signal conj2, conj2_s : std_logic;
+     signal m2, m2_s    : unsigned(1 downto 0);
+-
+-    -- stage 0c -> 0d: ROM address and reconstruct flags. the address may wrap
+-    -- during a config switch, the guarded read keeps that legal in sim.
+     signal addr      : unsigned(C_AW-1 downto 0);
+     signal conjugate : std_logic;
+-    signal m         : unsigned(1 downto 0); -- unit j^m
+-
+-    -- stage 0d -> 1
++    signal m         : unsigned(1 downto 0);
+     signal addr_r : unsigned(C_AW-1 downto 0);
+     signal conj_b : std_logic;
+     signal m_b    : unsigned(1 downto 0);
+-
+-    -- stage 1 (ROM read)
+     signal rom_q       : std_logic_vector(c_twiddle_word_w-1 downto 0);
+     signal conjugate_q : std_logic;
+     signal m_q         : unsigned(1 downto 0);
+-
+-    -- stage 1b (optional output register)
+     signal rom_q2       : std_logic_vector(c_twiddle_word_w-1 downto 0);
+     signal conjugate_q2 : std_logic;
+     signal m_q2         : unsigned(1 downto 0);
+-
+-    -- stage 2 (reconstruct) output
+     signal twiddle_c   : t_cmplx_twiddle;
+ begin
+ 
+-    -- per-config fold parameters
+     params_reg_g : if REGISTERED generate
+         process (i_clk)
+             variable v_sel : natural;
+             variable v_N   : unsigned(C_WW-1 downto 0);
+         begin
+             if rising_edge(i_clk) then
+-                -- clamp: an out of range select reads the last config
+                 v_sel  := minimum(to_integer(unsigned(i_config_sel)), CONFIGS'length - 1);
+-                v_N    := to_unsigned(C_NN(v_sel), C_WW);
++                v_N    := to_unsigned(C_VV(v_sel), C_WW);
+                 base_p <= C_BASE(v_sel);
+-                lvl_p  <= C_LVL(v_sel);
++                st_p   <= C_ST(v_sel);
+                 n_p    <= v_N;
+-                n2_p   <= shift_right(v_N, 1);                       -- N/2
+-                n4_p   <= shift_right(v_N, 2);                       -- N/4
+-                n8_p   <= shift_right(v_N, 3);                       -- N/8
+-                bn4_p  <= to_unsigned(C_BASE(v_sel) + C_NN(v_sel) / 4, C_PW);
++                n2_p   <= shift_right(v_N, 1);
++                n4_p   <= shift_right(v_N, 2);
++                n8_p   <= shift_right(v_N, 3);
++                bn4_p  <= to_unsigned(C_BASE(v_sel) + C_VV(v_sel) / 4, C_PW);
+             end if;
+         end process;
+     end generate;
+@@ -126,22 +106,26 @@
+             variable v_N   : unsigned(C_WW-1 downto 0);
+         begin
+             v_sel  := minimum(to_integer(unsigned(i_config_sel)), CONFIGS'length - 1);
+-            v_N    := to_unsigned(C_NN(v_sel), C_WW);
++            v_N    := to_unsigned(C_VV(v_sel), C_WW);
+             base_p <= C_BASE(v_sel);
+-            lvl_p  <= C_LVL(v_sel);
++            st_p   <= C_ST(v_sel);
+             n_p    <= v_N;
+             n2_p   <= shift_right(v_N, 1);
+             n4_p   <= shift_right(v_N, 2);
+             n8_p   <= shift_right(v_N, 3);
+-            bn4_p  <= to_unsigned(C_BASE(v_sel) + C_NN(v_sel) / 4, C_PW);
++            bn4_p  <= to_unsigned(C_BASE(v_sel) + C_VV(v_sel) / 4, C_PW);
+         end process;
+     end generate;
+ 
+-    -- stage 0a: conjugate fold (k > N/2)
+-    fold_a : process (i_k, n_p, n2_p)
++    -- stage 0a: conjugate fold (k > V/2)
++    fold_a : process (i_k, n_p, n2_p, st_p)
+         variable v_r : unsigned(C_WW-1 downto 0);
+     begin
+-        v_r := resize(unsigned(i_k), C_WW);                          -- k < N by construction
++        if G_PRESCALED then
++            v_r := resize(unsigned(i_k), C_WW);
++        else
++            v_r := to_unsigned((to_integer(unsigned(i_k)) * st_p) mod 2**C_WW, C_WW);
++        end if;
+         if v_r > n2_p then
+             r1    <= n_p - v_r;
+             conj1 <= '1';
+@@ -159,16 +143,15 @@
+             end if;
+         end process;
+     end generate;
+-
+     fold_a_comb_g : if not REGISTERED generate
+         r1_s    <= r1;
+         conj1_s <= conj1;
+     end generate;
+ 
+-    -- stage 0b: quarter fold (r > N/4)
+-    fold_b : process (r1_s, conj1_s, n2_p, n4_p, lvl_p)
++    -- stage 0b: quarter fold (r > V/4), always (V mod 4 = 0)
++    fold_b : process (r1_s, conj1_s, n2_p, n4_p)
+     begin
+-        if lvl_p >= 2 and r1_s > n4_p then
++        if r1_s > n4_p then
+             r2    <= n2_p - r1_s;
+             conj2 <= not conj1_s;
+             m2    <= "10";
+@@ -188,21 +171,16 @@
+             end if;
+         end process;
+     end generate;
+-
+     fold_b_comb_g : if not REGISTERED generate
+         r2_s    <= r2;
+         conj2_s <= conj2;
+         m2_s    <= m2;
+     end generate;
+ 
+-    -- stage 0c: octant fold (r > N/8) and base add. both branches are one adder
+-    -- deep because base + N/4 is precomputed.
+-    fold_c : process (r2_s, conj2_s, m2_s, n8_p, lvl_p, base_p, bn4_p)
+-        variable v_fold : boolean;
++    -- stage 0c: octant fold (r > V/8) and base add, always
++    fold_c : process (r2_s, conj2_s, m2_s, n8_p, base_p, bn4_p)
+     begin
+-        v_fold := lvl_p >= 3 and r2_s > n8_p;            -- t = -j, or +j if conjugate
+-
+-        if v_fold then
++        if r2_s > n8_p then
+             addr      <= resize(bn4_p - r2_s, C_AW);
+             conjugate <= not conj2_s;
+             if conj2_s = '1' then m <= m2_s + 1; else m <= m2_s + 3; end if;
+@@ -213,7 +191,6 @@
+         end if;
+     end process;
+ 
+-    -- stage 0d: address register
+     addr_reg_g : if REGISTERED generate
+         process (i_clk) begin
+             if rising_edge(i_clk) then
+@@ -223,18 +200,15 @@
+             end if;
+         end process;
+     end generate;
+-
+     addr_comb_g : if not REGISTERED generate
+         addr_r <= addr;
+         conj_b <= conjugate;
+         m_b    <= m;
+     end generate;
+ 
+-    -- stage 1: ROM read, the flags travel with the word
+     read_reg_g : if REGISTERED generate
+         process (i_clk) begin
+             if rising_edge(i_clk) then
+-                -- guard: a wrapped transient address reads nothing
+                 if to_integer(addr_r) <= C_ROM_INIT'length - 1 then
+                     rom_q <= rom_mem(to_integer(addr_r));
+                 end if;
+@@ -243,14 +217,12 @@
+             end if;
+         end process;
+     end generate;
+-
+     read_comb_g : if not REGISTERED generate
+         rom_q <= rom_mem(minimum(to_integer(addr_r), C_ROM_INIT'length - 1));
+         conjugate_q  <= conj_b;
+         m_q   <= m_b;
+     end generate;
+ 
+-    -- stage 1b: optional BRAM output register
+     out_reg_g : if G_OUTPUT_REG generate
+         process (i_clk) begin
+             if rising_edge(i_clk) then
+@@ -260,40 +232,35 @@
+             end if;
+         end process;
+     end generate;
+-
+     out_comb_g : if not G_OUTPUT_REG generate
+         rom_q2       <= rom_q;
+         conjugate_q2 <= conjugate_q;
+         m_q2         <= m_q;
+     end generate;
+ 
+-    -- stage 2: unpack and reconstruct. negations first, then one 4:1 mux per component.
+     recon : process (rom_q2, conjugate_q2, m_q2)
+         variable a, b, na, nb : sfixed(C_HI downto C_LO);
+     begin
+-        a  := to_sfixed(rom_q2(2*C_CW-1 downto C_CW), C_HI, C_LO); -- re
+-        b  := to_sfixed(rom_q2(C_CW-1   downto  0), C_HI, C_LO);   -- im
++        a  := to_sfixed(rom_q2(2*C_CW-1 downto C_CW), C_HI, C_LO);
++        b  := to_sfixed(rom_q2(C_CW-1   downto  0), C_HI, C_LO);
+         na := resize(-a, C_HI, C_LO, fixed_saturate, fixed_truncate);
+         nb := resize(-b, C_HI, C_LO, fixed_saturate, fixed_truncate);
+-
+-        -- twiddle = j^m * (a, conj ? -b : b), expanded per component
+         case m_q2 is
+-            when "00" =>                                        --  1 : ( x,  y)
++            when "00" =>
+                 twiddle_c.re <= a;
+                 twiddle_c.im <= nb when conjugate_q2 = '1' else b;
+-            when "01" =>                                        --  j : (-y,  x)
++            when "01" =>
+                 twiddle_c.re <= b  when conjugate_q2 = '1' else nb;
+                 twiddle_c.im <= a;
+-            when "10" =>                                        -- -1 : (-x, -y)
++            when "10" =>
+                 twiddle_c.re <= na;
+                 twiddle_c.im <= b  when conjugate_q2 = '1' else nb;
+-            when others =>                                      -- -j : ( y, -x)
++            when others =>
+                 twiddle_c.re <= nb when conjugate_q2 = '1' else b;
+                 twiddle_c.im <= na;
+         end case;
+     end process;
+ 
+-    -- output register
+     recon_reg_g : if REGISTERED generate
+         process (i_clk) begin
+             if rising_edge(i_clk) then
+@@ -301,7 +268,6 @@
+             end if;
+         end process;
+     end generate;
+-
+     recon_comb_g : if not REGISTERED generate
+         o_twiddle <= twiddle_c;
+     end generate;

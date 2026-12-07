@@ -1,79 +1,122 @@
-# Directories
-SIM_DIR = outputs
+# ---------------------------------------------------------------------------
+# GHDL simulation / synthesis flow
+#
+# Usage (from the repo root):
+#   make -C scripts sim                       run TB (default tb_mr_fft_stage)
+#   make -C scripts sim TB=tb_fifo_fwft
+#   make -C scripts vectors                   regenerate all golden vectors
+#   make -C scripts sim-all                   all self-checking TBs
+#   make -C scripts wave TB=tb_mr_fft_stage_cap1
+#       -> writes outputs/ghdl/tb_mr_fft_stage_cap1.ghw; copy it to your
+#          machine and open with:  gtkwave tb_mr_fft_stage_cap1.ghw
+#   make -C scripts synth                     synthesizability check
+#   make -C scripts clean
+#
+# Golden vectors are generated files; regenerate after model changes with
+# `make vectors` (stage, preadder and twiddle packages, chain_vectors.csv).
+# rtl/tb/chain_vectors.csv is read by tb_mr_fft_top at RUNTIME; sim-all makes
+# it when it is missing.
+# ---------------------------------------------------------------------------
 SCRIPT_DIR := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
-FILELIST_VHDL := $(SCRIPT_DIR)filelist_vhdl.f
-FILELIST_VHDL_TB := $(SCRIPT_DIR)filelist_vhdl_tb.f
+ROOT       := $(abspath $(SCRIPT_DIR)..)
 
-# Tool options
-XVHDL_OPTS = --incr --relax --2008
-XELAB_OPTS = --incr --debug off --relax --mt 8 -L xil_defaultlib -L unisims_ver -L unimacro_ver -L secureip -L xpm
+GHDL      ?= ghdl
+WORKDIR   := $(ROOT)/outputs/ghdl
+GHDL_FLAGS := --std=08 --workdir=$(WORKDIR)
+# --max-stack-alloc=0: tb_mr_fft_top has a 252 kB local array (GHDL 6 default limit 128 kB)
+RUN_FLAGS ?= --ieee-asserts=disable --max-stack-alloc=0
+PYTHON    ?= $(ROOT)/.venv/bin/python
+VEC_CSV   := $(ROOT)/rtl/tb/chain_vectors.csv
+TB        ?= tb_mr_fft_stage
 
-# Detect the recipe shell type so Windows + Git Bash/MSYS uses POSIX recipes.
-SHELL_NAME := $(basename $(notdir $(SHELL)))
-USE_POSIX_SHELL := $(filter sh bash dash zsh ksh,$(SHELL_NAME))
+SRC := $(ROOT)/rtl/src
+TBD := $(ROOT)/rtl/tb
 
-ifneq ($(USE_POSIX_SHELL),)
-MKDIR_SIM = mkdir -p $(SIM_DIR)
-RM_FILE_CMD = rm -f
-RM_DIR_CMD = rm -rf
-VHDL_COMPILE_CMD = bash -o pipefail -c 'xvhdl $(XVHDL_OPTS) -f "$(FILELIST_VHDL)" 2>&1 | tee "$(SIM_DIR)/compile_vhdl.log"'
-VHDL_TB_COMPILE_CMD = bash -o pipefail -c 'xvhdl $(XVHDL_OPTS) -f "$(FILELIST_VHDL_TB)" 2>&1 | tee -a "$(SIM_DIR)/compile_vhdl.log"'
-CHECK_ENV_CMD = bash -c 'for t in xvhdl xelab xsim; do command -v $$t >/dev/null 2>&1 || { echo "Missing required tool in PATH: $$t"; exit 1; }; done'
-TB_NAME := $(strip $(shell sed -e 's/#.*//' -e '/^[[:space:]]*$$/d' "$(FILELIST_VHDL_TB)" | awk -F/ '{print $$NF}' | grep -Ei '^(tb|test)_.*\.(vhd|vhdl)$$' | head -n1 | sed -E 's/\.(vhd|vhdl)$$//'))
-else ifeq ($(OS),Windows_NT)
-MKDIR_SIM = if not exist "$(SIM_DIR)" mkdir "$(SIM_DIR)"
-RM_FILE_CMD = del /Q /F
-RM_DIR_CMD = rmdir /S /Q
-VHDL_COMPILE_CMD = xvhdl $(XVHDL_OPTS) -f "$(FILELIST_VHDL)" > "$(SIM_DIR)/compile_vhdl.log" 2>&1
-VHDL_TB_COMPILE_CMD = xvhdl $(XVHDL_OPTS) -f "$(FILELIST_VHDL_TB)" >> "$(SIM_DIR)/compile_vhdl.log" 2>&1
-CHECK_ENV_CMD = powershell -NoProfile -Command "$${tools=@('xvhdl','xelab','xsim'); $$missing=$$tools | Where-Object { -not (Get-Command $$_ -ErrorAction SilentlyContinue) }; if ($$missing) { Write-Host ('Missing required tools in PATH: ' + ($$missing -join ', ')); exit 1 }}"
-TB_NAME := $(strip $(shell powershell -NoProfile -Command "(Get-Content '$(FILELIST_VHDL_TB)' | Where-Object { $$_.Trim() -ne '' -and -not $$_.Trim().StartsWith('#') -and $$_.Trim() -match '(^|[\\/])(tb|test)_.*\\.(vhd|vhdl)$$' } | Select-Object -First 1 | ForEach-Object { [System.IO.Path]::GetFileNameWithoutExtension([System.IO.Path]::GetFileNameWithoutExtension($$_.Trim())) })"))
-else
-$(error Unsupported shell/OS combination. Use a POSIX shell, or run on Windows with cmd/powershell.)
-endif
+# analysis order matters (packages first, leaf entities before their users)
+DESIGN_SRCS := \
+	$(SRC)/mr_fft_pkg.vhd \
+	$(SRC)/mr_fft_cfg_pkg.vhd \
+	$(SRC)/twiddle_pkg.vhd \
+	$(SRC)/twiddle_rom.vhd \
+	$(SRC)/fifo_fwft.vhd \
+	$(SRC)/fifo_lut.vhd \
+	$(SRC)/mr_fft_fifo.vhd \
+	$(SRC)/mr_fft_preadder.vhd \
+	$(SRC)/mr_fft_rotator.vhd \
+	$(SRC)/mr_fft_phase_delay_gen.vhd \
+	$(SRC)/mr_fft_control.vhd \
+	$(SRC)/mr_fft_stage.vhd \
+	$(SRC)/mr_fft_scaler.vhd \
+	$(SRC)/mr_fft_chain.vhd \
+	$(SRC)/mr_fft_top.vhd \
+	$(SRC)/mr_fft_top_wrap.vhd \
+	$(SRC)/mr_fft_stage_synth.vhd
 
-ifeq ($(strip $(TB_NAME)),)
-$(error Could not determine TB_NAME from $(FILELIST_VHDL_TB). Add a line matching tb_*.vhd/.vhdl or test_*.vhd/.vhdl)
-endif
+# generated golden-vector packages must be analyzed before the TBs using them
+TB_SRCS := \
+	$(TBD)/preadder_vectors_pkg.vhd \
+	$(TBD)/tb_mr_fft_preadder_gen.vhd \
+	$(TBD)/twiddle_vectors_pkg.vhd \
+	$(TBD)/tb_twiddle_rom_gen.vhd \
+	$(TBD)/stage_vectors_pkg.vhd \
+	$(TBD)/stage_vectors_cap1_pkg.vhd \
+	$(TBD)/stage_vectors_cap0_pkg.vhd \
+	$(TBD)/tb_mr_fft_stage.vhd \
+	$(TBD)/tb_mr_fft_stage_cap1.vhd \
+	$(TBD)/tb_mr_fft_stage_cap0.vhd \
+	$(TBD)/tb_mr_fft_top.vhd \
+	$(TBD)/tb_fifo_fwft.vhd
 
-# Targets
-.PHONY: all clean check-env compile elaborate sim wave
+ALL_TBS := tb_fifo_fwft tb_twiddle_rom_gen tb_mr_fft_preadder_gen \
+	tb_mr_fft_stage tb_mr_fft_stage_cap1 tb_mr_fft_stage_cap0 tb_mr_fft_top
 
-all: sim
+.PHONY: all analyze sim sim-all wave synth synth-chain vectors clean
 
-check-env:
-	@echo "##### CHECKING TOOLCHAIN #####"
-	$(CHECK_ENV_CMD)
+all: sim-all
 
-$(SIM_DIR):
-	$(MKDIR_SIM)
+$(WORKDIR):
+	mkdir -p $(WORKDIR)
 
-compile: check-env $(SIM_DIR)
-	@echo "##### COMPILING VHDL Files #####"
-	$(VHDL_COMPILE_CMD)
-	@echo "##### COMPILING VHDL Testbench Files #####"
-	$(VHDL_TB_COMPILE_CMD)
+analyze: | $(WORKDIR)
+	$(GHDL) -a $(GHDL_FLAGS) $(DESIGN_SRCS) $(TB_SRCS)
 
-elaborate: compile
-	@echo "##### ELABORATING #####"
-	xelab $(XELAB_OPTS) $(TB_NAME) -snapshot $(TB_NAME)_sim -log $(SIM_DIR)/elaborate.log
+sim: analyze
+	$(GHDL) --elab-run $(GHDL_FLAGS) $(TB) $(RUN_FLAGS)
 
-sim: elaborate
-	@echo "##### RUNNING SIMULATION #####"
-	xsim $(TB_NAME)_sim -tclbatch xsim_cfg.tcl -log $(SIM_DIR)/sim.log
+$(VEC_CSV):
+	cd $(ROOT) && $(PYTHON) model/chain_ref.py --csv $(VEC_CSV)
 
-wave: sim
-	@echo "##### OPENING WAVEFORM #####"
-	xsim --gui $(TB_NAME)_sim -tclbatch xsim_wave.tcl
+vectors:
+	cd $(ROOT) && $(PYTHON) model/stage_ref.py --cap 2
+	cd $(ROOT) && $(PYTHON) model/stage_ref.py --cap 1
+	cd $(ROOT) && $(PYTHON) model/stage_ref.py --cap 0
+	cd $(ROOT) && $(PYTHON) model/preadder_ref.py
+	cd $(ROOT) && $(PYTHON) model/twiddle_rom_ref.py
+	cd $(ROOT) && $(PYTHON) model/chain_ref.py --csv $(VEC_CSV)
+
+sim-all: analyze $(VEC_CSV)
+	@for tb in $(ALL_TBS); do \
+		echo "=== $$tb ==="; \
+		$(GHDL) --elab-run $(GHDL_FLAGS) $$tb $(RUN_FLAGS) || exit 1; \
+	done
+	@for impl in lut lut_async; do \
+		echo "=== tb_fifo_fwft G_IMPL=$$impl ==="; \
+		$(GHDL) --elab-run $(GHDL_FLAGS) tb_fifo_fwft $(RUN_FLAGS) -gG_IMPL=$$impl || exit 1; \
+	done
+
+wave: analyze
+	$(GHDL) --elab-run $(GHDL_FLAGS) $(TB) $(RUN_FLAGS) --wave=$(WORKDIR)/$(TB).ghw
+	@echo ""
+	@echo "waveform written to: $(WORKDIR)/$(TB).ghw"
+	@echo "open with:           gtkwave $(TB).ghw"
+
+synth: analyze
+	$(GHDL) synth $(GHDL_FLAGS) --out=none mr_fft_stage_synth
+	@echo "stage synthesizability check OK"
+
+synth-chain: analyze
+	$(GHDL) synth $(GHDL_FLAGS) --out=none mr_fft_chain
+	@echo "chain synthesizability check OK"
 
 clean:
-	-$(RM_DIR_CMD) $(SIM_DIR)
-	-$(RM_FILE_CMD) *.jou *.log *.pb *.wdb
-	-$(RM_DIR_CMD) xsim.dir
-	-$(RM_FILE_CMD) trixv.imem
-	-$(RM_DIR_CMD) .Xil
-
-# Caution: This target will remove the entire vivado directory. Use with care.
-clean-all: clean
-	@echo "Removing vivado directory (if present)"
-	-$(RM_DIR_CMD) vivado
+	rm -rf $(WORKDIR)

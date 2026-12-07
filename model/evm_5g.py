@@ -10,8 +10,9 @@ EVM contributions add in power, so a datapath block must stay far below).
 Method (component-level 38.101 Annex-B style, ideal channel):
   * stimulus: unit-average-power constellation symbols, scaled so the PEAK
     amplitude sits at --peak (default 0.9) of full scale (input contract)
-  * DUT: the model chain exactly as chain_ref.py composes it (ascending
-    radices, octant twiddles, the full RTL convention) -- K frames streamed
+  * DUT: the IP model chain of mr_fft_ip.py (as chain_ref.py uses it:
+    placement, scaling schedule, radix-2^2 pairs, octant twiddles, the full
+    RTL convention) without the final scaler -- K frames streamed
     back-to-back plus a zero flush frame
   * reference: ideal numpy DFT of the transmitted (float) symbols; the chain
     output is digit-reverse reordered, then a SINGLE complex gain alpha is
@@ -34,6 +35,7 @@ import numpy as np
 
 from mixed_radix_fft_fxp import MixedRadix_SDF_stage_counter_ctrl_FXP, supported_fft_sizes
 from chain_ref import factorize_ascending
+import mr_fft_ip as ip
 from utils import digit_reverse
 
 # TS 38.101-1 Table 6.4.2.1-1 (total transmitter EVM, %)
@@ -59,22 +61,10 @@ def gen_symbols(mod, n, rng):
 
 
 def build_chain(n):
-    radices = factorize_ascending(n)
-    sizes, acc = [], 1
-    for r in radices:
-        sizes.append(n // acc)
-        acc *= r
-    stages = [
-        MixedRadix_SDF_stage_counter_ctrl_FXP(
-            config=r, stage_index=0, size=s, cfg_delay=s // r,
-            dtype=DATA_DTYPE, coeff_dtype=COEFF_DTYPE, preadder_shift_bits=None,
-            overflow='wrap', rounding='half_up', capability=r,
-            twiddle_source='octant', twiddle_dtype=TWIDDLE_DTYPE,
-            preadder_exit_round=True, preadder_internal_frac=22)
-        for r, s in zip(radices, sizes)
-    ]
-    lat = sum((r - 1) * (s // r) for r, s in zip(radices, sizes))
-    rev = digit_reverse(list(reversed(radices)))
+    """The IP chain without the final scaler (the LS gain fit absorbs the
+    2^-total_shift scaling): mr_fft_ip.build_chain, RTL defaults."""
+    stages, _scaler, lat = ip.build_chain(n)
+    rev = digit_reverse(list(reversed(factorize_ascending(n))))
     return stages, lat, rev
 
 

@@ -12,9 +12,10 @@ use work.mr_fft_cfg_pkg.all;
 --
 -- register map (byte addresses):
 --   0x00  ID            RO  x"0FF70100"
---   0x04  CTRL          WO  bit0 COMMIT, bit1 CLR_FERR, bit2 IFFT
+--   0x04  CTRL          WO  bit0 COMMIT, bit1 CLR_FERR, bit2 IFFT (taken with COMMIT),
+--                           bit3 CANCEL (clears a pending commit, wins over COMMIT)
 --   0x08  STATUS        RO  bit0 BUSY, bit1 IDLE, bit2 IFFT, bit3 FRAMING_ERR (sticky)
---   0x0C  CONFIG_SEL    RW  shadow config select
+--   0x0C  CONFIG_SEL    RW  shadow config select, values above c_num_configs-1 are clamped
 --   0x10  CONFIG_ACTIVE RO  active config select
 --   0x14  IN_FLIGHT     RO  input beats minus output beats
 --   0x18  FFT_SIZE      RO  N of the active config
@@ -22,7 +23,12 @@ use work.mr_fft_cfg_pkg.all;
 --
 -- CONFIG_SEL writes go to a shadow register. COMMIT closes the input, waits
 -- until IN_FLIGHT is 0, copies shadow to active and reopens the input.
--- commit only after whole frames, a partial frame never drains.
+-- commit only after whole frames, a partial frame never drains: CANCEL then
+-- reopens the input so the frame can be completed.
+--
+-- IFFT: when the active IFFT bit is set, re and im are swapped at the chain
+-- input and at the scaler output, x = swap(FFT(swap(X)))/N, so the stream
+-- carries the inverse DFT with the usual 1/N scale (still digit-reversed).
 --
 -- o_last is regenerated from a mod-N output counter. i_last is only checked
 -- against the input counter and sets FRAMING_ERR on a mismatch.
@@ -127,14 +133,29 @@ architecture rtl of mr_fft_top is
 	signal rdata                     : std_logic_vector(31 downto 0);
 	signal wr_beat                   : std_logic;
 
-	signal in_sample : t_cmplx;
+	signal in_sample  : t_cmplx;
 	signal out_sample : t_cmplx;
+	signal in_word    : t_cmplx;   -- i_sample unpacked
+	signal out_word   : t_cmplx;   -- o_sample before packing
+
+	-- CTRL bits
+	constant C_CTRL_COMMIT   : natural := 0;
+	constant C_CTRL_CLR_FERR : natural := 1;
+	constant C_CTRL_IFFT     : natural := 2;
+	constant C_CTRL_CANCEL   : natural := 3;
 begin
 
-	in_sample.re <= to_sfixed(i_sample(17 downto 0), in_sample.re);
-	in_sample.im <= to_sfixed(i_sample(35 downto 18), in_sample.im);
+	in_word.re <= to_sfixed(i_sample(17 downto 0), in_word.re);
+	in_word.im <= to_sfixed(i_sample(35 downto 18), in_word.im);
 
-	o_sample <= C_ZERO_EXT & to_slv(out_sample.im) & to_slv(out_sample.re);
+	-- IFFT by the swap method: re/im swapped in and out. the select is
+	-- quasi-static, it only changes at a commit when the chain is empty.
+	in_sample.re <= in_word.im when fft_ifft_active_sel = '1' else in_word.re;
+	in_sample.im <= in_word.re when fft_ifft_active_sel = '1' else in_word.im;
+	out_word.re  <= out_sample.im when fft_ifft_active_sel = '1' else out_sample.re;
+	out_word.im  <= out_sample.re when fft_ifft_active_sel = '1' else out_sample.im;
+
+	o_sample <= C_ZERO_EXT & to_slv(out_word.im) & to_slv(out_word.re);
 
 	-- ------------------------------------------------------------------
 	-- chain + stream gating
@@ -205,7 +226,7 @@ begin
 				framing_err <= '0';
 			else
 				-- CTRL.CLR_FERR, a framing error in the same cycle wins
-				if wr_beat = '1' and s_axi_wdata(1) = '1'
+				if wr_beat = '1' and s_axi_wdata(C_CTRL_CLR_FERR) = '1'
 				   and to_integer(unsigned(s_axi_awaddr)) = C_ADDR_CTRL then
 					framing_err <= '0';
 				end if;
@@ -251,15 +272,25 @@ begin
 				fft_ifft_active_sel <= '0';
 				active_scale <= std_logic_vector(to_unsigned(c_fft_scales(0), c_scale_int + c_scale_frac));
 			else
-				-- shadow write (CONFIG_SEL)
+				-- shadow write (CONFIG_SEL), clamped to the last config so the
+				-- stage tables and twiddle ROMs never see an index out of range
 				if wr_beat = '1' and to_integer(unsigned(s_axi_awaddr)) = C_ADDR_CONFIG_SEL then
-					shadow_sel <= resize(unsigned(s_axi_wdata(C_SEL_W - 1 downto 0)), C_SEL_W);
+					if unsigned(s_axi_wdata) > c_num_configs - 1 then
+						shadow_sel <= to_unsigned(c_num_configs - 1, C_SEL_W);
+					else
+						shadow_sel <= resize(unsigned(s_axi_wdata), C_SEL_W);
+					end if;
 				end if;
 
-				-- commit request (CTRL.COMMIT)
+				-- CTRL: COMMIT sets the request (and takes the IFFT bit), a 0 in
+				-- bit 0 does nothing. CANCEL clears the request and wins.
 				if wr_beat = '1' and to_integer(unsigned(s_axi_awaddr)) = C_ADDR_CTRL then
-					commit_pnd <= s_axi_wdata(0);
-					fft_ifft_shadow_sel <= s_axi_wdata(2);
+					if s_axi_wdata(C_CTRL_CANCEL) = '1' then
+						commit_pnd <= '0';
+					elsif s_axi_wdata(C_CTRL_COMMIT) = '1' then
+						commit_pnd <= '1';
+						fft_ifft_shadow_sel <= s_axi_wdata(C_CTRL_IFFT);
+					end if;
 				end if;
 
 				if commit_pnd = '1' and in_flight = 0 and in_beat = '0' then
@@ -275,6 +306,8 @@ begin
 	end process PROC_COMMIT;
 
 	-- AXI4-Lite slave: aw and w accepted together, one outstanding transaction
+	-- per channel. ready goes high when both valids are seen, the handshake
+	-- completes on the next edge, and only then the response is raised.
 	wr_beat <= awready and s_axi_awvalid and s_axi_wvalid;
 
 	PROC_AXI_WR: process(i_clk)
@@ -291,10 +324,14 @@ begin
 					if s_axi_bready = '1' then
 						bvalid <= '0';
 					end if;
-				elsif awready = '0' and s_axi_awvalid = '1' and s_axi_wvalid = '1' then
+				elsif awready = '1' then
+					-- aw/w handshake in this cycle, respond after it
+					if s_axi_awvalid = '1' and s_axi_wvalid = '1' then
+						bvalid <= '1';
+					end if;
+				elsif s_axi_awvalid = '1' and s_axi_wvalid = '1' then
 					awready <= '1';
 					wready  <= '1';
-					bvalid  <= '1';
 				end if;
 			end if;
 		end if;
@@ -321,7 +358,9 @@ begin
 						rvalid <= '0';
 					end if;
 				elsif arready = '0' and s_axi_arvalid = '1' then
+					-- accept the address, the data follows after the handshake
 					arready <= '1';
+				elsif arready = '1' and s_axi_arvalid = '1' then
 					rvalid  <= '1';
 					v_addr  := to_integer(unsigned(s_axi_araddr));
 					rdata   <= (others => '0');

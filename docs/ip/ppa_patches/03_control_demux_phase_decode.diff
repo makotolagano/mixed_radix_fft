@@ -1,0 +1,339 @@
+diff --git a/rtl/src/mr_fft_phase_delay_gen.vhd b/rtl/src/mr_fft_phase_delay_gen.vhd
+--- a/rtl/src/mr_fft_phase_delay_gen.vhd	2026-12-07 12:41:57
++++ b/rtl/src/mr_fft_phase_delay_gen.vhd	2026-12-07 12:41:57
+@@ -1,14 +1,14 @@
+ library ieee;
+ use ieee.std_logic_1164.all;
+ use ieee.numeric_std.all;
+-use ieee.fixed_pkg.all;
+-use ieee.fixed_float_types.all;
+ 
+ -- Custom packages
+ library work;
+ use work.mr_fft_pkg.all;
+ 
+-
++-- PPA prototype: radix-1 and delay-1 come in as registered quasi-static values
++-- (no local -1 registers). o_last and o_fill_oh are registered, computed from
++-- the next phase, so the per-beat decode starts from flops.
+ entity mr_fft_phase_delay_gen is
+ 	generic (
+ 		G_CAPABILITY : natural := 2;
+@@ -19,31 +19,42 @@
+ 		i_clk : in  std_logic;
+     i_reset : in  std_logic;
+ 
+-    i_config_radix : in  std_logic_vector(clogb2(G_MAX_RADIX) - 1 downto 0);
+-		i_config_delay : in  std_logic_vector(clogb2(G_DELAY_CNT) - 1 downto 0);
++    i_radix_m1 : in  unsigned(clogb2(G_MAX_RADIX) - 1 downto 0);
++		i_delay_m1 : in  unsigned(clogb2(G_DELAY_CNT) - 1 downto 0);
+ 		i_en : in  std_logic;
+ 
+     o_phase : out std_logic_vector(clogb2(G_MAX_RADIX) - 1 downto 0);
+-		o_delay_cnt : out std_logic_vector(clogb2(G_DELAY_CNT) - 1 downto 0)
++		o_delay_cnt : out std_logic_vector(clogb2(G_DELAY_CNT) - 1 downto 0);
++		o_delay_last : out std_logic;   -- delay_cnt = delay-1 (combinational)
++		o_last : out std_logic;         -- phase = radix-1 (registered)
++		-- one-hot fill phase (phase = i and not last), registered
++		o_fill_oh : out std_logic_vector(G_MAX_RADIX - 2 downto 0)
+     );
+ end entity mr_fft_phase_delay_gen;
+ 
+ architecture rtl of mr_fft_phase_delay_gen is
+ 	signal phase_cnt : unsigned(clogb2(G_MAX_RADIX) - 1 downto 0) := (others => '0');
+ 	signal delay_cnt : unsigned(clogb2(G_DELAY_CNT) - 1 downto 0) := (others => '0');
+-
+-	-- registered -1 values so the wrap compares start from flops
+-	signal radix_m1 : unsigned(clogb2(G_MAX_RADIX) - 1 downto 0);
+-	signal delay_m1 : unsigned(clogb2(G_DELAY_CNT) - 1 downto 0);
++	signal delay_wrap : std_logic;
++	signal phase_d   : unsigned(clogb2(G_MAX_RADIX) - 1 downto 0);
++	signal last_r    : std_logic := '0';
++	signal fill_r    : std_logic_vector(G_MAX_RADIX - 2 downto 0) := (others => '0');
+ begin
+ 
+-	PROC_CFG_M1: process(i_clk)
++	delay_wrap <= '1' when delay_cnt = i_delay_m1 else '0';
++
++	-- next phase
++	PROC_PHASE_D: process(all)
+ 	begin
+-		if rising_edge(i_clk) then
+-			radix_m1 <= unsigned(i_config_radix) - 1;
+-			delay_m1 <= unsigned(i_config_delay) - 1;
++		phase_d <= phase_cnt;
++		if i_en = '1' and delay_wrap = '1' then
++			if phase_cnt = i_radix_m1 then
++				phase_d <= (others => '0');
++			else
++				phase_d <= phase_cnt + 1;
++			end if;
+ 		end if;
+-	end process PROC_CFG_M1;
++	end process PROC_PHASE_D;
+ 
+ 	PROC_PHASE_CNT: process(i_clk)
+ 	begin
+@@ -51,13 +62,22 @@
+ 			if (i_reset = '1') then
+ 				phase_cnt <= (others => '0');
+ 			else
+-				if (i_en = '1' and (delay_cnt = delay_m1)) then
+-					phase_cnt <= phase_cnt + 1;
+-					if (phase_cnt = radix_m1) then
+-						phase_cnt <= (others => '0');
+-					end if;
+-				end if;
++				phase_cnt <= phase_d;
+ 			end if;
++			-- flags follow phase_d every cycle, so a radix change is picked up
++			-- one cycle after i_radix_m1 changes (inside the settle window)
++			if phase_d = i_radix_m1 then
++				last_r <= '1';
++			else
++				last_r <= '0';
++			end if;
++			for i in fill_r'range loop
++				if phase_d = i and phase_d /= i_radix_m1 then
++					fill_r(i) <= '1';
++				else
++					fill_r(i) <= '0';
++				end if;
++			end loop;
+ 		end if;
+ 	end process PROC_PHASE_CNT;
+ 
+@@ -69,7 +89,7 @@
+ 			else
+ 				if (i_en = '1') then
+ 					delay_cnt <= delay_cnt + 1;
+-					if (delay_cnt = delay_m1) then
++					if (delay_wrap = '1') then
+ 						delay_cnt <= (others => '0');
+ 					end if;
+ 				end if;
+@@ -79,5 +99,8 @@
+ 
+ 	o_phase <= std_logic_vector(phase_cnt);
+ 	o_delay_cnt <= std_logic_vector(delay_cnt);
+-	
+-end architecture rtl;
+\ No newline at end of file
++	o_delay_last <= delay_wrap;
++	o_last <= last_r;
++	o_fill_oh <= fill_r;
++
++end architecture rtl;
+diff --git a/rtl/src/mr_fft_stage.vhd b/rtl/src/mr_fft_stage.vhd
+--- a/rtl/src/mr_fft_stage.vhd	2026-12-07 12:41:57
++++ b/rtl/src/mr_fft_stage.vhd	2026-12-07 12:41:57
+@@ -98,7 +98,7 @@
+     for i in 0 to C_NUM_CFGS - 1 loop
+       c := G_CONFIGS(G_CONFIGS'low + i);
+       t(i) := std_logic_vector(to_unsigned(
+-          (c.size / c.radix) mod 2**(clogb2(C_DELAY_CNT)), clogb2(C_DELAY_CNT)));
++          (c.size / c.radix - 1) mod 2**(clogb2(C_DELAY_CNT)), clogb2(C_DELAY_CNT)));
+     end loop;
+     return t;
+   end function f_delay_tbl;
+@@ -111,9 +111,10 @@
+   -- init so radix is never 0 at time zero
+   signal config       : t_config := G_CONFIGS(G_CONFIGS'low);
+   signal bypass       : std_logic;     -- selected entry is a bypass
+-  signal config_delay : std_logic_vector(clogb2(C_DELAY_CNT) - 1 downto 0);
+-  -- delay - 1, registered so the compares start from a flop
++  -- delay - 1 straight from the table, registered so the compares start from a flop
+   signal delay_last_r : unsigned(clogb2(C_DELAY_CNT) - 1 downto 0);
++  signal in_delay_last, out_delay_last, out_last : std_logic;
++  signal fill_oh : std_logic_vector(C_NUM_FIFOS - 1 downto 0);
+   -- radix - 1, same reason
+   signal radix_m1     : unsigned(clogb2(C_MAX_RADIX) - 1 downto 0);
+ 
+@@ -213,8 +214,8 @@
+   signal out_cnt_radix : std_logic_vector(clogb2(C_MAX_RADIX) - 1 downto 0);
+ begin
+ 
+-  in_last <= '1' when unsigned(phase) = radix_m1 else '0';
+ 
++
+   o_ready_int <= o_ready_pre and cfg_ok;
+ 
+   o_ready <= o_ready_int;
+@@ -316,25 +317,24 @@
+   begin
+ 
+     -- output counters walk all radix result blocks
+-    out_cnt_radix <= std_logic_vector(to_unsigned(config.radix, clogb2(C_MAX_RADIX)));
++    out_cnt_radix <= std_logic_vector(radix_m1);   -- radix - 1
+ 
+     res_credit_ok <= '1' when res_outstanding < C_RESULT_DEPTH else '0';
+ 
+     -- fill phases wait on delay FIFO space, the joint phase on result credit. i_ready not involved.
+-    PROC_O_READY: process(bypass, out_credit_ok, in_last, res_credit_ok, fifos_full, phase)
+-      variable v_idx : integer;
++    PROC_O_READY: process(all)
++      variable v_fill_ok : std_logic;
+     begin
+-      v_idx := to_integer(unsigned(phase));
++      v_fill_ok := '0';
++      for i in 0 to C_NUM_FIFOS - 1 loop
++        v_fill_ok := v_fill_ok or (fill_oh(i) and not fifos_full(i));
++      end loop;
+       if bypass = '1' then
+-        -- bypass: accept while the skid has credit
+         o_ready_pre <= out_credit_ok;
+       elsif in_last = '1' then
+         o_ready_pre <= res_credit_ok;
+-      elsif v_idx < C_NUM_FIFOS then
+-        o_ready_pre <= not fifos_full(v_idx);
+       else
+-        -- only during a reconfig transient
+-        o_ready_pre <= '0';
++        o_ready_pre <= v_fill_ok;   -- '0' only in a reconfig transient
+       end if;
+     end process PROC_O_READY;
+ 
+@@ -366,7 +366,7 @@
+           if i_reset = '1' then
+             tw_exp <= 0;
+           elsif drain_beat = '1' then
+-            if unsigned(out_delay_cnt) = delay_last_r then
++            if out_delay_last = '1' then
+               tw_exp <= 0;   -- block boundary, restart at W^0
+             else
+               tw_exp <= tw_exp + to_integer(unsigned(out_phase)) * tw_stride;
+@@ -386,8 +386,7 @@
+           res_outstanding <= 0;
+         else
+           v_inc := joint_beat = '1';
+-          v_dec := drain_beat = '1' and
+-                   unsigned(out_phase) = radix_m1;
++          v_dec := drain_beat = '1' and out_last = '1';
+           if v_inc and not v_dec then
+             res_outstanding <= res_outstanding + 1;
+           elsif v_dec and not v_inc then
+@@ -415,9 +414,9 @@
+ 
+     -- delay FIFOs: write on fill beats, pop all used arms on joint beats
+     GEN_FIFOS_DATA_IN: for i in 0 to C_NUM_FIFOS - 1 generate
+-      fifos_data_in(i) <= input_demux_out(i);
++      fifos_data_in(i) <= input_sample;   -- no demux, the write enable picks the FIFO
+     end generate GEN_FIFOS_DATA_IN;
+-    fifos_we_g <= fifos_we when (core_beat = '1' and in_last = '0') else (others => '0');
++    fifos_we_g <= fill_oh when core_beat = '1' else (others => '0');
+     fifos_re_g <= radix_mask when joint_beat = '1' else (others => '0');
+ 
+     -- result FIFOs: write when results land, pop the current head on drain
+@@ -448,7 +447,7 @@
+   begin
+ 
+     -- output counters walk the stored X1 block
+-    out_cnt_radix <= std_logic_vector(radix_m1);
++    out_cnt_radix <= (others => '0');   -- the X1 block has one phase
+     o_ready_pre <= out_credit_ok when bypass = '1'
+                    else (out_credit_ok and not pending) when in_last = '1'
+                    else not fifos_full(0);
+@@ -465,7 +464,7 @@
+           if i_reset = '1' then
+             tw_exp <= 0;
+           elsif drain_beat = '1' then
+-            if unsigned(out_delay_cnt) = delay_last_r then
++            if out_delay_last = '1' then
+               tw_exp <= 0;   -- block boundary, restart at W^0
+             else
+               tw_exp <= tw_exp + tw_stride;
+@@ -482,11 +481,9 @@
+       if rising_edge(i_clk) then
+         if i_reset = '1' then
+           pending <= '0';
+-        elsif joint_beat = '1' and
+-              unsigned(delay_cnt) = delay_last_r then
++        elsif joint_beat = '1' and in_delay_last = '1' then
+           pending <= '1';   -- butterfly frame complete, X1 block stored
+-        elsif drain_beat = '1' and
+-              unsigned(out_delay_cnt) = delay_last_r then
++        elsif drain_beat = '1' and out_delay_last = '1' then
+           pending <= '0';   -- X1 block drained
+         end if;
+       end if;
+@@ -663,14 +660,14 @@
+         config_sel <= (others => '0');
+         config     <= G_CONFIGS(G_CONFIGS'low);
+         bypass     <= '0';
+-        config_delay <= (others => '0');
++        delay_last_r <= (others => '0');
+         radix_m1   <= to_unsigned(G_CONFIGS(G_CONFIGS'low).radix - 1, radix_m1'length);
+       else
+         config_sel <= i_config_sel;
+         config     <= G_CONFIGS(G_CONFIGS'low + cfg_idx);
+-        bypass     <= '1' when config.radix < 2 else '0';
+-        config_delay <= C_DELAY_TBL(cfg_idx);
+-        radix_m1   <= to_unsigned(config.radix - 1, radix_m1'length);
++        bypass     <= '1' when G_CONFIGS(G_CONFIGS'low + cfg_idx).radix < 2 else '0';
++        delay_last_r <= unsigned(C_DELAY_TBL(cfg_idx));
++        radix_m1   <= to_unsigned(G_CONFIGS(G_CONFIGS'low + cfg_idx).radix - 1, radix_m1'length);
+       end if;
+     end if;
+   end process PROC_CONFIG_REG;
+@@ -686,13 +683,8 @@
+   -- clamp defends against an out of range sel
+   cfg_idx      <= minimum(to_integer(unsigned(config_sel)), C_NUM_CFGS - 1);
+ 
+-  PROC_DELAY_LAST: process(i_clk)
+-  begin
+-    if rising_edge(i_clk) then
+-      delay_last_r <= unsigned(config_delay) - 1;
+-    end if;
+-  end process PROC_DELAY_LAST;
+ 
++
+   -- count stable cycles after a sel change
+   PROC_CFG_SETTLE: process(i_clk)
+   begin
+@@ -719,12 +711,15 @@
+       i_clk => i_clk,
+       i_reset => i_reset,
+ 
+-      i_config_radix => std_logic_vector(to_unsigned(config.radix, clogb2(C_MAX_RADIX))),
+-      i_config_delay => config_delay,
++      i_radix_m1 => radix_m1,
++      i_delay_m1 => delay_last_r,
+       i_en => core_beat,
+ 
+       o_phase => phase,
+-      o_delay_cnt => delay_cnt
++      o_delay_cnt => delay_cnt,
++      o_delay_last => in_delay_last,
++      o_last => in_last,
++      o_fill_oh => fill_oh
+     );
+ 
+   -- output side counters, advance on drained results
+@@ -738,12 +733,15 @@
+       i_clk => i_clk,
+       i_reset => i_reset,
+ 
+-      i_config_radix => out_cnt_radix,
+-      i_config_delay => config_delay,
++      i_radix_m1 => unsigned(out_cnt_radix),
++      i_delay_m1 => delay_last_r,
+       i_en => drain_beat,
+ 
+       o_phase => out_phase,
+-      o_delay_cnt => out_delay_cnt
++      o_delay_cnt => out_delay_cnt,
++      o_delay_last => out_delay_last,
++      o_last => out_last,
++      o_fill_oh => open
+     );
+ 
+   -- octant twiddle ROM, registered read. not needed in delay 1 stages.
+@@ -788,7 +786,7 @@
+ 
+       o_input_demux_sel => input_demux_sel,
+ 
+-      o_fifos_we => fifos_we,
++      o_fifos_we => open,
+       o_radix_mask => radix_mask
+     );
+ 

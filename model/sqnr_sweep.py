@@ -3,7 +3,7 @@
 For every requested size N the script factorizes N into an ascending 2/3/5
 stage chain (the hardware order), runs the fixed-point chain model at the RTL conventions
 (data s18/16, coeff/twiddle s18/16, exit rounding with internal_frac 22,
-fixed scaling schedule -- docs/datapath_width_convention.md) once per
+fixed scaling schedule -- docs/ip/fixed_point.md) once per
 rounding mode, and reports SQNR against the NumPy reference. Twiddle ROM
 values always stay round-to-nearest (design-time constants), matching the
 RTL -- only the datapath/coefficient rounding is swept.
@@ -15,6 +15,8 @@ Outputs (under model/results/):
 Run:  .venv/bin/python model/sqnr_sweep.py                     (quick set)
       .venv/bin/python model/sqnr_sweep.py --all               (all 53 supported sizes, slow)
       .venv/bin/python model/sqnr_sweep.py --sizes 60 360 3240 --signal qam16
+      .venv/bin/python model/sqnr_sweep.py --all --signal noise --frames 64 \
+          --out-dir model/results/noise          (white-noise SQNR, frame-averaged)
 """
 import argparse
 import csv
@@ -35,12 +37,38 @@ from utils import digit_reverse
 QUICK_SIZES = [12, 24, 48, 60, 96, 144, 240, 360, 540, 900, 1200, 1440, 1536, 2160, 3240]
 
 ROUNDING_MODES = ['floor', 'around', 'half_up']
+DEFAULT_ROUNDING_MODES = ['half_up']
 # fixed categorical order (Okabe-Ito, CVD-safe); markers as secondary encoding
 MODE_STYLE = {
     'floor':   ('#0072B2', 'o'),
     'around':  ('#E69F00', 's'),
     'half_up': ('#009E73', '^'),
 }
+
+
+def configure_plot_style():
+    """Use LaTeX-like serif fonts without requiring an external TeX install."""
+    plt.rcParams.update({
+        'font.family': 'serif',
+        'font.serif': [
+            'Computer Modern Roman',
+            'CMU Serif',
+            'DejaVu Serif',
+        ],
+        'mathtext.fontset': 'cm',
+        'axes.unicode_minus': False,
+    })
+
+
+def x_axis_tick_sizes(sizes, max_labels=35):
+    """Pick a readable log-spaced subset of FFT sizes for tick labels."""
+    if len(sizes) <= max_labels:
+        return sizes
+
+    targets = np.geomspace(min(sizes), max(sizes), max_labels)
+    ticks = [min(sizes, key=lambda size: abs(np.log(size) - np.log(target)))
+             for target in targets]
+    return sorted(dict.fromkeys([sizes[0], *ticks, sizes[-1]]))
 
 
 def factorize_235(n):
@@ -60,7 +88,7 @@ def factorize_235(n):
 
 # signals that depend on np.random -- these get --frames seed-averaging;
 # deterministic signals always run one frame
-RANDOM_SIGNALS = {'qam16'}
+RANDOM_SIGNALS = {'qam16', 'noise'}
 
 
 def sweep_size(n, signal_kind, modes, dtype, twiddle_dtype, coeff_dtype, seed,
@@ -130,9 +158,9 @@ def sweep_size(n, signal_kind, modes, dtype, twiddle_dtype, coeff_dtype, seed,
 
 
 def save_plot(rows, modes, signal_kind, dtype, scaling, out_path):
-    ylabel = ('Tone SNR (dB, tone power / total error power)'
-              if signal_kind == 'single_tone' else 'SQNR vs NumPy (dB)')
-    fig, ax = plt.subplots(figsize=(12, 5))
+    configure_plot_style()
+
+    fig, ax = plt.subplots(figsize=(12, 4.8))
     for mode in modes:
         pts = sorted((r['size'], r['sqnr_db']) for r in rows if r['rounding'] == mode)
         color, marker = MODE_STYLE.get(mode, ('#555555', 'x'))
@@ -140,14 +168,16 @@ def save_plot(rows, modes, signal_kind, dtype, scaling, out_path):
                 markersize=6, linewidth=2, label=mode)
     ax.set_xscale('log', base=2)
     sizes = sorted({r['size'] for r in rows})
-    ax.set_xticks(sizes)
-    ax.set_xticklabels(sizes, rotation=45, fontsize=8)
+    tick_sizes = x_axis_tick_sizes(sizes)
+    ax.set_xticks(tick_sizes)
+    ax.set_xticklabels(tick_sizes, rotation=45, ha='right', fontsize=8)
     ax.minorticks_off()
-    ax.set_title(f'SQNR vs FFT size -- datapath rounding sweep ({signal_kind}, {dtype}, {scaling} scaling)')
-    ax.set_xlabel('FFT size N')
-    ax.set_ylabel(ylabel)
+    ax.set_title('SQNR vs FFT size')
+    ax.set_xlabel('FFT size $N$')
+    ax.set_ylabel('SQNR (dB)')
     ax.grid(True, alpha=0.3)
-    ax.legend(loc='best', title='rounding')
+    if len(modes) > 1:
+        ax.legend(loc='best', title='rounding')
     fig.tight_layout()
     fig.savefig(out_path, dpi=160)
     plt.close(fig)
@@ -161,8 +191,11 @@ def parse_args():
     ap.add_argument('--all', action='store_true',
                     help='sweep all 53 supported top-level sizes (slow, ~an hour)')
     ap.add_argument('--signal', default='single_tone',
-                    choices=['single_tone', 'sine', 'ramp', 'multitone', 'qam16'])
-    ap.add_argument('--rounding', nargs='+', default=ROUNDING_MODES,
+                    choices=['single_tone', 'sine', 'ramp', 'multitone', 'qam16', 'noise'],
+                    help="stimulus; 'noise' = complex white Gaussian (the classic "
+                         "fixed-point FFT SQNR test), 'qam16' = random 16-QAM symbols, "
+                         "'single_tone' = coherent tone (spectral purity / tone SNR)")
+    ap.add_argument('--rounding', nargs='+', default=DEFAULT_ROUNDING_MODES,
                     choices=ROUNDING_MODES, help='modes to compare')
     ap.add_argument('--dtype', default='fxp-s18/16', help='datapath dtype (RTL: fxp-s18/16)')
     ap.add_argument('--twiddle-dtype', default='fxp-s18/16', help='twiddle dtype (RTL: fxp-s18/16)')
@@ -183,7 +216,7 @@ def parse_args():
     ap.add_argument('--seed', type=int, default=1)
     ap.add_argument('--frames', type=int, default=4,
                     help='frames (seeds) averaged per point for random signals '
-                         '(qam16); deterministic signals always run 1 frame')
+                         '(qam16, noise); deterministic signals always run 1 frame')
     ap.add_argument('--jobs', type=int, default=0,
                     help='parallel worker processes; 0 (default) = one per size, '
                          'capped at half the CPUs; 1 = sequential')
@@ -232,8 +265,10 @@ def main():
 
     png_path = out_dir / 'sqnr_rounding_sweep.png'
     save_plot(rows, args.rounding, args.signal, args.dtype, args.scaling, png_path)
+    pdf_path = out_dir / 'sqnr_rounding_sweep.pdf'
+    save_plot(rows, args.rounding, args.signal, args.dtype, args.scaling, pdf_path)
 
-    print(f'\nwrote {csv_path}\nwrote {png_path}')
+    print(f'\nwrote {csv_path}\nwrote {png_path}\nwrote {pdf_path}')
 
 
 if __name__ == '__main__':

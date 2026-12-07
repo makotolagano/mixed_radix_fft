@@ -3,7 +3,7 @@
 Runs MixedRadix_SDF_stage_counter_ctrl_FXP with the RTL's fixed-point
 conventions: "18 bits in memory, wide in flight" -- data s18/16, coeff/
 twiddle s18/16, wrap overflow, half_up rounding, preadder exit_round with
-internal_frac=22 (docs/datapath_width_convention.md). --cap selects the
+internal_frac=22 (docs/ip/fixed_point.md). --cap selects the
 hardware variant (RTL G_CAPABILITY 2/1/0 = model capability 5/3/2):
 
   * octant-ROM twiddles (TwiddleOctantROM == rtl/src/twiddle_rom.vhd, verified
@@ -14,10 +14,10 @@ hardware variant (RTL G_CAPABILITY 2/1/0 = model capability 5/3/2):
     per-radix default ceil(log2(radix)) that the RTL preadder derives from
     its s0/s1 mode and fuses into the half-up exit rounding
 
-The runtime delay (size/radix) is a stage port (i_config_delay), so configs
-with different delays are exercised: three radices at delay 4 plus a radix-2
-config at delay 2 (< the physical FIFO depth, which is the max delay over
-G_CONFIGS).
+The stage looks up the delay (size/radix) of the selected config from its
+G_CONFIGS table (i_config_sel), so configs with different delays are
+exercised, including delays smaller than the physical FIFO depth (the max
+delay over G_CONFIGS) and delay-1 configs.
 
 Per config it emits the full input stream (2 frames + 1 zero flush frame) and
 the expected output stream (valid from call index N - N/radix) as raw
@@ -37,8 +37,8 @@ from mixed_radix_fft_fxp import MixedRadix_SDF_stage_counter_ctrl_FXP
 # than the max (runtime delay < physical FIFO depth) and delay-1 configs
 # (exercise the FIFO depth-1 bypass register).
 # Deliberately shuffled delay order (grow AND shrink transitions): the TBs
-# reconfigure on the fly via the i_reconfig strobe, which must make the order
-# irrelevant.
+# reconfigure on the fly through i_config_sel after a full drain, which must
+# make the order irrelevant.
 CAP_CONFIGS = {
     2: [(2, 8), (2, 2), (5, 20), (2, 4), (3, 12), (5, 5)],  # delays 4,1,4,2,4,1
     1: [(2, 8), (3, 3), (3, 12), (2, 4), (3, 6), (2, 2)],   # delays 4,1,4,2,2,1

@@ -22,10 +22,10 @@ Change them with --int/--frac if you altered the datapath (e.g. 18-bit component
 import math, argparse
 
 # ----------------------------------------------------------------------------
-# Fixed-point twiddle format (defaults match mr_fft_pkg: sfixed(1 downto -15))
+# Fixed-point twiddle format (defaults match mr_fft_pkg: sfixed(1 downto -16))
 # ----------------------------------------------------------------------------
 class Fmt:
-    def __init__(self, int_w=2, frac_w=15):
+    def __init__(self, int_w=2, frac_w=16):
         self.int_w, self.frac_w = int_w, frac_w
         self.word_w = int_w + frac_w            # bits per component
         self.scale  = 1 << frac_w               # 2**frac_w
@@ -142,8 +142,8 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--int",  type=int, default=2,  help="c_twiddle_int_width  (default 2)")
-    ap.add_argument("--frac", type=int, default=15, help="c_twiddle_frac_width (default 15)")
-    ap.add_argument("--configs", default="5:300,3:243,2:3072,2:12",
+    ap.add_argument("--frac", type=int, default=16, help="c_twiddle_frac_width (default 16)")
+    ap.add_argument("--configs", default="5:300,3:243,2:3072,2:12,2:8,3:12,5:20,2:2",
                     help="comma list of radix:size (default = tb_twiddle_rom set)")
     ap.add_argument("--vhdl", default="rtl/tb/twiddle_vectors_pkg.vhd",
                     help="output VHDL package path")
